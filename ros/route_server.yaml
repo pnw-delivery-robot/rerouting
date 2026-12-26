@@ -1,0 +1,18 @@
+route_server:
+  ros__parameters:
+    use_sim_time: false
+    route_frame: map
+    base_frame: base_link
+    graph_filepath: ""                # filled in at start: the file rerouting/campus.py writes, not the committed one
+    # Seconds plus seconds. TimeScorer is plain driving time at the cart's speed; DynamicEdgesScorer adds the learned
+    # delay. If the rerouting node dies the server still gives the shortest walk.
+    edge_cost_functions: ["TimeScorer", "DynamicEdgesScorer"]
+    TimeScorer: {plugin: "nav2_route::TimeScorer"}         # max_vel: filled in at start with the robot's speed
+    DynamicEdgesScorer: {plugin: "nav2_route::DynamicEdgesScorer"}
+    # No TimeMarker here: it stores only the LAST time per edge, and TimeScorer would then use it on top of ours.
+    operations: ["ReroutingService"]
+    ReroutingService: {plugin: "nav2_route::ReroutingService"}
+    radius_to_achieve_node: 3.0       # 1 m lost the route when the cart passed a junction 1.3 m to one side
+    boundary_radius_to_achieve_node: 2.0
+    tracker_update_rate: 10.0         # the defaults (50 a second, a path point every 5 cm) are 24 MB a second of
+    path_density: 0.5                 # feedback, which one core of Python cannot read

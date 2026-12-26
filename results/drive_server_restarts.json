@@ -1,0 +1,49 @@
+{
+ "case": "server_restarts",
+ "end": "server gone",
+ "seconds": 97,
+ "metres": 53,
+ "changes": 0,
+ "shortest": true,
+ "events": [
+  [
+   "said",
+   "steering"
+  ],
+  [
+   "plan",
+   [
+    574,
+    338,
+    336,
+    334,
+    332,
+    330,
+    540,
+    538,
+    502,
+    285
+   ]
+  ],
+  [
+   "said",
+   "CALL ATTENDANT: position lost"
+  ],
+  [
+   "said",
+   "CALL ATTENDANT: the Route Server started again and lost the trip. Stop the cart and send it again"
+  ]
+ ],
+ "log": [
+  [
+   574,
+   24.0,
+   44.0,
+   44.0,
+   0.0,
+   63,
+   null,
+   1
+  ]
+ ]
+}

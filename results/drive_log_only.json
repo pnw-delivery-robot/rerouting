@@ -1,0 +1,147 @@
+{
+ "case": "log_only",
+ "end": "arrived",
+ "seconds": 928,
+ "metres": 324,
+ "changes": 0,
+ "shortest": true,
+ "events": [
+  [
+   "said",
+   "log only: driving the shortest walk and writing down what I would have done"
+  ],
+  [
+   "said",
+   "log only: would have gone another way, 416 m instead of 326 m, to save about 58 s"
+  ],
+  [
+   "plan",
+   [
+    574,
+    338,
+    336,
+    334,
+    332,
+    330,
+    540,
+    538,
+    502,
+    285
+   ]
+  ],
+  [
+   "said",
+   "log only: would have gone another way, 392 m instead of 302 m, to save about 58 s"
+  ],
+  [
+   "said",
+   "log only: would have gone another way, 312 m instead of 222 m, to save about 58 s"
+  ],
+  [
+   "said",
+   "arrived"
+  ]
+ ],
+ "log": [
+  [
+   574,
+   24.0,
+   44.0,
+   44.0,
+   0.0,
+   63,
+   null,
+   1
+  ],
+  [
+   338,
+   80.0,
+   145.0,
+   145.0,
+   0.0,
+   90,
+   null,
+   1
+  ],
+  [
+   336,
+   5.0,
+   10.0,
+   10.0,
+   0.0,
+   0,
+   null,
+   1
+  ],
+  [
+   334,
+   39.0,
+   72.0,
+   72.0,
+   0.0,
+   0,
+   null,
+   1
+  ],
+  [
+   332,
+   9.0,
+   15.0,
+   20.0,
+   0.0,
+   0,
+   null,
+   1
+  ],
+  [
+   330,
+   23.0,
+   86.0,
+   107.0,
+   0.0,
+   0,
+   null,
+   1
+  ],
+  [
+   540,
+   13.0,
+   47.0,
+   58.0,
+   0.0,
+   0,
+   null,
+   1
+  ],
+  [
+   538,
+   84.0,
+   307.0,
+   382.0,
+   0.0,
+   0,
+   null,
+   1
+  ],
+  [
+   502,
+   14.0,
+   26.0,
+   31.0,
+   0.0,
+   0,
+   null,
+   1
+  ],
+  [
+   285,
+   34.0,
+   62.0,
+   59.0,
+   0.0,
+   0,
+   null,
+   1
+  ]
+ ]
+}

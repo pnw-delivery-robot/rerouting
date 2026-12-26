@@ -1,0 +1,13 @@
+# When classes start on the Hammond campus, Spring 2027.
+# Source: PNW's public class search (bannerprod.pnw.edu), read 25 Dec 2026: every section that meets Mon/Wed (240) or
+# Tue/Thu (214). Change this file every term. The rerouting never reads it: only the pretend
+# crowd and the hand-written rule do.
+starts:
+  MW: ["08:00", "09:30", "11:00", "12:30", "14:00", "15:30", "17:00"]
+  TR: ["08:00", "09:30", "11:00", "12:30", "14:00", "15:30", "17:00"]
+  # Friday: 18 sections, spread over the day. No class change.
+# Sections ending 15 minutes before that start, plus sections starting then. It makes the invented
+# crowd big when many classes change. Not counted: sections that meet on one weekday only.
+sections:
+  MW: [6, 49, 96, 98, 89, 71, 36]
+  TR: [7, 54, 103, 89, 65, 49, 28]

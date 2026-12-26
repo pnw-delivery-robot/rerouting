@@ -1,0 +1,74 @@
+{
+ "case": "two_blocks",
+ "end": null,
+ "seconds": 1000,
+ "metres": 102,
+ "changes": 1,
+ "shortest": true,
+ "events": [
+  [
+   "said",
+   "steering"
+  ],
+  [
+   "plan",
+   [
+    574,
+    338,
+    336,
+    334,
+    332,
+    330,
+    540,
+    538,
+    502,
+    285
+   ]
+  ],
+  [
+   "said",
+   "blocked: waiting a little before going round"
+  ],
+  [
+   "going round",
+   [
+    572,
+    570,
+    567,
+    334,
+    332,
+    330,
+    540,
+    538,
+    502,
+    285
+   ]
+  ],
+  [
+   "said",
+   "CALL ATTENDANT: blocked while turning back"
+  ]
+ ],
+ "log": [
+  [
+   574,
+   24.0,
+   44.0,
+   44.0,
+   0.0,
+   63,
+   null,
+   1
+  ],
+  [
+   338,
+   80.0,
+   145.0,
+   266.0,
+   121.0,
+   180,
+   "unexplained stop",
+   0
+  ]
+ ]
+}

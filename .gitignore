@@ -9,3 +9,6 @@ __pycache__/
 .venv/
 runs/
 sumo/output/
+*.db
+*.db-journal
+trips*.csv

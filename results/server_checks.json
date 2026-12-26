@@ -1,0 +1,31 @@
+{
+ "graph_as_committed": {
+  "loads": false,
+  "server_says": "Failed to convert the key: surface to a value"
+ },
+ "same_route_as_our_planner": {
+  "cases": 200,
+  "different_routes": 0,
+  "worst_cost_gap_s": 0.001,
+  "worst_length_gap_m": 0.0
+ },
+ "leaves_south_walk_at_s__metres_plus_seconds": 260,
+ "leaves_south_walk_at_s__ours": 170,
+ "reroute_asked_mid_walk": {
+  "cart_was_on_link": 338,
+  "route_changed": true,
+  "new_route": [
+   572,
+   570,
+   567,
+   334,
+   332,
+   330,
+   540,
+   538,
+   502,
+   285
+  ],
+  "turns_back": true
+ }
+}

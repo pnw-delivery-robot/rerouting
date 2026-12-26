@@ -1,0 +1,49 @@
+{
+ "case": "server_dies",
+ "end": "server gone",
+ "seconds": 300,
+ "metres": 165,
+ "changes": 0,
+ "shortest": true,
+ "events": [
+  [
+   "said",
+   "steering"
+  ],
+  [
+   "plan",
+   [
+    574,
+    338,
+    336,
+    334,
+    332,
+    330,
+    540,
+    538,
+    502,
+    285
+   ]
+  ],
+  [
+   "said",
+   "CALL ATTENDANT: the cart is not where the route says"
+  ],
+  [
+   "said",
+   "CALL ATTENDANT: the Route Server is gone, stop the cart"
+  ]
+ ],
+ "log": [
+  [
+   574,
+   24.0,
+   44.0,
+   44.0,
+   0.0,
+   0,
+   null,
+   1
+  ]
+ ]
+}

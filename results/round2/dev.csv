@@ -1,0 +1,115 @@
+case,way of choosing,saved_s,low,high,never_arrived,fixed_route_s
+no crowds,live,-0.7,-1.1,-0.3,0,409.0
+no crowds,poster,-2.4,-2.6,-2.1,0,409.0
+no crowds,poster_0.8,0.1,0.0,0.2,0,409.0
+no crowds,ours,-0.7,-1.1,-0.3,0,409.0
+no crowds,rule,-0.7,-1.1,-0.3,0,409.0
+no crowds,best,0.5,0.1,0.9,0,409.0
+mild crowds,live,-0.6,-1.0,-0.2,0,413.4
+mild crowds,poster,-3.0,-3.3,-2.8,0,413.4
+mild crowds,poster_0.8,0.1,0.0,0.2,0,413.4
+mild crowds,ours,-0.6,-1.0,-0.2,0,413.4
+mild crowds,rule,-0.6,-1.0,-0.2,0,413.4
+mild crowds,best,0.5,0.1,1.0,0,413.4
+"heavy, south half",live,-0.6,-1.0,-0.2,0,432.7
+"heavy, south half",poster,0.4,-0.6,1.3,0,432.7
+"heavy, south half",poster_0.8,2.6,1.8,3.4,0,432.7
+"heavy, south half",ours,-0.5,-0.9,-0.1,0,432.7
+"heavy, south half",rule,5.9,4.8,6.9,0,432.7
+"heavy, south half",best,8.5,7.5,9.5,0,432.7
+"heavy, north half",live,7.4,6.7,8.1,0,423.6
+"heavy, north half",poster,6.1,5.3,6.8,0,423.6
+"heavy, north half",poster_0.8,8.3,7.5,9.0,0,423.6
+"heavy, north half",ours,7.3,6.6,8.0,0,423.6
+"heavy, north half",rule,7.6,6.8,8.4,0,423.6
+"heavy, north half",best,8.8,7.8,9.7,0,423.6
+"medium, south half",live,-0.6,-1.1,-0.2,0,419.8
+"medium, south half",poster,-4.0,-4.4,-3.5,0,419.8
+"medium, south half",poster_0.8,0.1,0.0,0.2,0,419.8
+"medium, south half",ours,-0.6,-1.0,-0.2,0,419.8
+"medium, south half",rule,-0.6,-1.0,-0.2,0,419.8
+"medium, south half",best,0.9,0.5,1.3,0,419.8
+few trips,live,0.0,-0.9,1.0,0,434.4
+few trips,poster,0.8,-0.0,1.6,0,434.4
+few trips,poster_0.8,0.4,-0.2,1.1,0,434.4
+few trips,ours,0.0,-0.9,1.0,0,434.4
+few trips,rule,7.5,4.9,10.0,0,434.4
+few trips,best,9.6,6.5,12.8,0,434.4
+1500 trips,live,-0.9,-1.3,-0.5,0,432.7
+1500 trips,poster,3.1,2.0,4.3,0,432.7
+1500 trips,poster_0.8,4.5,3.3,5.7,0,432.7
+1500 trips,ours,-0.5,-1.0,-0.0,0,432.7
+1500 trips,rule,5.9,4.6,7.1,0,432.7
+1500 trips,best,9.0,7.7,10.3,0,432.7
+new semester,live,-0.3,-0.8,0.1,0,432.2
+new semester,poster,-4.9,-6.4,-3.5,0,432.2
+new semester,poster_0.8,0.4,-0.2,1.0,0,432.2
+new semester,ours,-0.2,-0.7,0.2,0,432.2
+new semester,rule,6.4,4.4,8.3,0,432.2
+new semester,best,8.7,7.1,10.2,0,432.2
+wrong timetable,live,-0.6,-1.2,-0.1,0,433.1
+wrong timetable,poster,1.4,0.3,2.6,0,433.1
+wrong timetable,poster_0.8,2.4,1.6,3.2,0,433.1
+wrong timetable,ours,-0.6,-1.1,-0.1,0,433.1
+wrong timetable,rule,-8.4,-9.9,-6.8,0,433.1
+wrong timetable,best,9.3,7.7,10.8,0,433.1
+no timetable,live,-0.6,-1.0,-0.2,0,432.7
+no timetable,poster,0.4,-0.6,1.3,0,432.7
+no timetable,poster_0.8,2.6,1.8,3.4,0,432.7
+no timetable,ours,-0.5,-0.9,-0.1,0,432.7
+no timetable,rule,-0.6,-1.0,-0.2,0,432.7
+no timetable,best,8.5,7.5,9.5,0,432.7
+crowd starts late,live,-0.6,-1.0,-0.2,0,431.9
+crowd starts late,poster,-4.6,-5.3,-3.9,0,431.9
+crowd starts late,poster_0.8,0.3,0.1,0.5,0,431.9
+crowd starts late,ours,-0.5,-0.9,-0.0,0,431.9
+crowd starts late,rule,-1.4,-2.6,-0.3,0,431.9
+crowd starts late,best,8.3,7.3,9.2,0,431.9
+crowd after class starts,live,-0.6,-1.0,-0.2,0,429.4
+crowd after class starts,poster,0.5,-0.6,1.5,0,429.4
+crowd after class starts,poster_0.8,3.1,2.1,4.1,0,429.4
+crowd after class starts,ours,-0.4,-0.9,0.1,0,429.4
+crowd after class starts,rule,-16.4,-17.7,-15.2,0,429.4
+crowd after class starts,best,7.9,7.0,8.7,0,429.4
+crowd on the way round too,live,-0.7,-1.1,-0.3,0,432.7
+crowd on the way round too,poster,-6.6,-7.5,-5.7,0,432.7
+crowd on the way round too,poster_0.8,-1.5,-1.9,-1.0,0,432.7
+crowd on the way round too,ours,-0.9,-1.4,-0.4,0,432.7
+crowd on the way round too,rule,-0.7,-1.1,-0.3,0,432.7
+crowd on the way round too,best,0.6,0.1,1.1,0,432.7
+crowd disappears,live,-0.7,-1.1,-0.2,0,409.0
+crowd disappears,poster,-7.6,-8.9,-6.3,0,409.0
+crowd disappears,poster_0.8,-3.3,-4.7,-1.9,0,409.0
+crowd disappears,ours,-0.7,-1.2,-0.1,0,409.0
+crowd disappears,rule,-16.0,-17.9,-14.1,0,409.0
+crowd disappears,best,0.7,0.1,1.3,0,409.0
+two trips a week,live,-1.6,-3.5,0.4,0,440.6
+two trips a week,poster,3.3,1.4,5.2,0,440.6
+two trips a week,poster_0.8,0.5,-0.1,1.0,0,440.6
+two trips a week,ours,-1.6,-3.5,0.4,0,440.6
+two trips a week,rule,8.6,4.6,12.7,0,440.6
+two trips a week,best,12.5,8.9,16.0,0,440.6
+one freak delay,live,0.0,0.0,0.0,0,406.9
+one freak delay,poster,-0.7,-0.8,-0.6,0,406.9
+one freak delay,poster_0.8,0.0,0.0,0.0,0,406.9
+one freak delay,ours,0.0,0.0,0.0,0,406.9
+one freak delay,rule,0.0,0.0,0.0,0,406.9
+one freak delay,best,0.0,-0.3,0.3,0,406.9
+"one freak delay, cheap way round",live,0.0,0.0,0.0,0,406.9
+"one freak delay, cheap way round",poster,-1.0,-1.1,-0.9,0,406.9
+"one freak delay, cheap way round",poster_0.8,-0.4,-0.5,-0.3,0,406.9
+"one freak delay, cheap way round",ours,-0.2,-0.3,-0.2,0,406.9
+"one freak delay, cheap way round",rule,0.0,0.0,0.0,0,406.9
+"one freak delay, cheap way round",best,0.0,-0.3,0.3,0,406.9
+blocked path,live,2929.2,2919.8,2938.6,0,3600.0
+blocked path,poster,1409.7,1340.8,1478.7,608,3600.0
+blocked path,poster_0.8,1387.2,1309.7,1464.7,618,3600.0
+blocked path,ours,2929.2,2919.8,2938.5,0,3600.0
+blocked path,rule,2929.2,2919.8,2938.6,0,3600.0
+blocked path,best,3115.8,3113.6,3117.9,0,3600.0
+no way round,live,0.0,0.0,0.0,600,3600.0
+no way round,poster,0.0,0.0,0.0,600,3600.0
+no way round,poster_0.8,0.0,0.0,0.0,600,3600.0
+no way round,ours,0.0,0.0,0.0,600,3600.0
+no way round,rule,0.0,0.0,0.0,600,3600.0
+no way round,best,0.0,0.0,0.0,0,3600.0
