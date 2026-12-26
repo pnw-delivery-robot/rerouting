@@ -1,0 +1,49 @@
+{
+ "case": "position_lost",
+ "end": null,
+ "seconds": 1800,
+ "metres": 326,
+ "changes": 0,
+ "shortest": true,
+ "events": [
+  [
+   "said",
+   "steering"
+  ],
+  [
+   "plan",
+   [
+    574,
+    338,
+    336,
+    334,
+    332,
+    330,
+    540,
+    538,
+    502,
+    285
+   ]
+  ],
+  [
+   "said",
+   "CALL ATTENDANT: position lost"
+  ],
+  [
+   "said",
+   "CALL ATTENDANT: the cart is not where the route says"
+  ]
+ ],
+ "log": [
+  [
+   574,
+   24.0,
+   44.0,
+   44.0,
+   0.0,
+   63,
+   null,
+   1
+  ]
+ ]
+}

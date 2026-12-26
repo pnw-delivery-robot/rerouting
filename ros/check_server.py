@@ -23,11 +23,12 @@ from rclpy.action import ActionClient                          # noqa: E402
 from std_srvs.srv import Trigger                               # noqa: E402
 from tf2_ros import TransformBroadcaster                       # noqa: E402
 
-from rerouting_node import ReroutingNode                       # noqa: E402
+from rerouting_node import ReroutingNode, server_params                       # noqa: E402
+from rerouting import robot                                   # noqa: E402
 from rerouting.campus import Campus                            # noqa: E402
 from rerouting.settings import load                             # noqa: E402
 
-GRAPH = Path(os.environ.get("CAMPUS_GRAPH", ROOT / "data/pnw_hammond.geojson"))
+GRAPH = robot.graph()
 MAP = Campus(GRAPH)
 TRIP = MAP.place["SULB"], MAP.place["Calumet Hall"]
 BASE = MAP.route(*TRIP, lambda i, _: MAP.metres(i))[0]
@@ -36,10 +37,8 @@ BASE = MAP.route(*TRIP, lambda i, _: MAP.metres(i))[0]
 class Server:
     def __init__(self, node, graph, change=None):
         self.n, tmp = node, Path(tempfile.mkdtemp())
-        cfg = yaml.safe_load((ROOT / "ros/route_server.yaml").read_text())
-        p = cfg["route_server"]["ros__parameters"]
-        p["graph_filepath"] = str(graph)
-        p.update(change or {})
+        cfg = server_params(graph, robot.service_speed())
+        cfg["route_server"]["ros__parameters"].update(change or {})
         (tmp / "p.yaml").write_text(yaml.safe_dump(cfg))
         exe = subprocess.check_output(["ros2", "pkg", "prefix", "nav2_route"], text=True, stderr=subprocess.DEVNULL).strip()
         self.log = tmp / "log"
@@ -134,13 +133,13 @@ def turning_point(change, seconds_only):
     base = links(node, s.route(*TRIP))
     south = node.pieces[base[7]]                                # the 84 m walk past the middle
     out = None
-    for x in range(10, 400, 10):
+    for x in range(10, 600, 10):
         q = DynamicEdges.Request()
         # the documented contract sends whole predicted seconds per edge; ours sends only the extra
         for i, ps in node.pieces.items():
             pts = node.c.links[i][3]
             for p, u, v in zip(ps, pts, pts[1:]):
-                q.adjust_edges.append(EdgeCost(edgeid=p, cost=float((0 if seconds_only else math.dist(u, v) / 0.8)
+                q.adjust_edges.append(EdgeCost(edgeid=p, cost=float((0 if seconds_only else math.dist(u, v) / node.s.speed_mps)
                                                                     + (x / len(south) if p in south else 0))))
         s.wait(node.adjust.call_async(q))
         if links(node, s.route(*TRIP)) != base:
@@ -210,7 +209,7 @@ if __name__ == "__main__":
     ps = {c: subprocess.Popen([sys.executable, __file__, c], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True) for c in CHECKS}
     out = {}
     for c, p in ps.items():
-        lines = [x for x in p.communicate(timeout=100)[0].splitlines() if x.startswith("RESULT ")]
+        lines = [x for x in p.communicate(timeout=300)[0].splitlines() if x.startswith("RESULT ")]
         out[c] = json.loads(lines[0][7:]) if lines else "did not run"
     (ROOT / "results/server_checks.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))

@@ -1,0 +1,1487 @@
+{
+ "no crowds": {
+  "saved_vs_fixed": {
+   "live": [
+    -0.6,
+    -1.5,
+    0.3
+   ],
+   "poster": [
+    -32.2,
+    -40.9,
+    -23.5
+   ],
+   "poster+speed": [
+    0.2,
+    -0.0,
+    0.4
+   ],
+   "ours": [
+    -0.6,
+    -1.5,
+    0.3
+   ],
+   "rule": [
+    -0.6,
+    -1.5,
+    0.3
+   ],
+   "best": [
+    0.4,
+    0.1,
+    0.8
+   ]
+  },
+  "fixed_mean": 735.5,
+  "seeds": 20,
+  "live_vs_ours": [
+   -0.0,
+   -0.0,
+   0.0
+  ],
+  "never_arrived": {
+   "fixed": 0,
+   "live": 0,
+   "poster": 0,
+   "poster+speed": 0,
+   "ours": 0,
+   "rule": 0
+  },
+  "hit_share": 0,
+  "checks": [
+   [
+    "loses at most 1 s a trip",
+    true,
+    "-0.6 s a trip against fixed (-1.5 to +0.3)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 1, same stretch at most 1 times"
+   ]
+  ],
+  "ours_saves_on_crowded_trips": null,
+  "poster_checks": [
+   [
+    "loses at most 1 s a trip",
+    false,
+    "-32.2 s a trip against fixed (-40.9 to -23.5)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 1, same stretch at most 1 times"
+   ]
+  ]
+ },
+ "mild crowds": {
+  "saved_vs_fixed": {
+   "live": [
+    -0.3,
+    -0.8,
+    0.1
+   ],
+   "poster": [
+    -22.9,
+    -30.7,
+    -15.0
+   ],
+   "poster+speed": [
+    0.6,
+    0.3,
+    0.9
+   ],
+   "ours": [
+    -0.3,
+    -0.8,
+    0.2
+   ],
+   "rule": [
+    -0.0,
+    -0.6,
+    0.6
+   ],
+   "best": [
+    0.8,
+    0.3,
+    1.2
+   ]
+  },
+  "fixed_mean": 692.4,
+  "seeds": 20,
+  "live_vs_ours": [
+   0.1,
+   -0.0,
+   0.2
+  ],
+  "never_arrived": {
+   "fixed": 0,
+   "live": 0,
+   "poster": 0,
+   "poster+speed": 0,
+   "ours": 0,
+   "rule": 0
+  },
+  "hit_share": 0.17,
+  "checks": [
+   [
+    "loses at most 2 s a trip",
+    true,
+    "-0.3 s a trip against fixed (-0.8 to +0.2)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 1, same stretch at most 1 times"
+   ]
+  ],
+  "ours_saves_on_crowded_trips": -0.4,
+  "poster_checks": [
+   [
+    "loses at most 2 s a trip",
+    false,
+    "-22.9 s a trip against fixed (-30.7 to -15.0)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 2, same stretch at most 1 times"
+   ]
+  ]
+ },
+ "heavy, south half": {
+  "saved_vs_fixed": {
+   "live": [
+    4.8,
+    1.7,
+    7.9
+   ],
+   "poster": [
+    -17.2,
+    -24.8,
+    -9.6
+   ],
+   "poster+speed": [
+    8.1,
+    4.5,
+    11.6
+   ],
+   "ours": [
+    7.4,
+    3.6,
+    11.2
+   ],
+   "rule": [
+    7.0,
+    2.8,
+    11.2
+   ],
+   "best": [
+    10.5,
+    6.6,
+    14.4
+   ]
+  },
+  "fixed_mean": 785.3,
+  "seeds": 20,
+  "live_vs_ours": [
+   2.6,
+   0.3,
+   4.9
+  ],
+  "never_arrived": {
+   "fixed": 0,
+   "live": 0,
+   "poster": 0,
+   "poster+speed": 0,
+   "ours": 0,
+   "rule": 0
+  },
+  "hit_share": 0.21,
+  "checks": [
+   [
+    "saves time",
+    true,
+    "+7.4 s a trip against fixed (+3.6 to +11.2)"
+   ],
+   [
+    "history beats live-only",
+    true,
+    "+2.6 s a trip against live-only (+0.3 to +4.9)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 3, same stretch at most 1 times"
+   ]
+  ],
+  "ours_saves_on_crowded_trips": 38.2,
+  "poster_checks": [
+   [
+    "saves time",
+    false,
+    "-17.2 s a trip against fixed (-24.8 to -9.6)"
+   ],
+   [
+    "history beats live-only",
+    false,
+    "-22.0 s a trip against live-only (-29.3 to -14.7)"
+   ],
+   [
+    "no flapping",
+    false,
+    "most changes 35, same stretch at most 18 times"
+   ]
+  ]
+ },
+ "heavy, north half": {
+  "saved_vs_fixed": {
+   "live": [
+    4.7,
+    1.3,
+    8.1
+   ],
+   "poster": [
+    -21.0,
+    -28.9,
+    -13.1
+   ],
+   "poster+speed": [
+    7.4,
+    3.3,
+    11.5
+   ],
+   "ours": [
+    6.6,
+    2.4,
+    10.8
+   ],
+   "rule": [
+    6.9,
+    2.2,
+    11.6
+   ],
+   "best": [
+    9.1,
+    4.3,
+    13.9
+   ]
+  },
+  "fixed_mean": 782.9,
+  "seeds": 20,
+  "live_vs_ours": [
+   1.9,
+   -0.1,
+   3.9
+  ],
+  "never_arrived": {
+   "fixed": 0,
+   "live": 0,
+   "poster": 0,
+   "poster+speed": 0,
+   "ours": 0,
+   "rule": 0
+  },
+  "hit_share": 0.19,
+  "checks": [
+   [
+    "saves time",
+    true,
+    "+6.6 s a trip against fixed (+2.4 to +10.8)"
+   ],
+   [
+    "history beats live-only",
+    false,
+    "+1.9 s a trip against live-only (-0.1 to +3.9)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 3, same stretch at most 1 times"
+   ]
+  ],
+  "ours_saves_on_crowded_trips": 35.3,
+  "poster_checks": [
+   [
+    "saves time",
+    false,
+    "-21.0 s a trip against fixed (-28.9 to -13.1)"
+   ],
+   [
+    "history beats live-only",
+    false,
+    "-25.7 s a trip against live-only (-33.3 to -18.0)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 5, same stretch at most 1 times"
+   ]
+  ]
+ },
+ "few trips": {
+  "saved_vs_fixed": {
+   "live": [
+    7.8,
+    5.2,
+    10.4
+   ],
+   "poster": [
+    5.1,
+    1.6,
+    8.5
+   ],
+   "poster+speed": [
+    7.6,
+    4.4,
+    10.7
+   ],
+   "ours": [
+    8.3,
+    5.7,
+    10.8
+   ],
+   "rule": [
+    14.7,
+    7.9,
+    21.4
+   ],
+   "best": [
+    15.7,
+    9.4,
+    21.9
+   ]
+  },
+  "fixed_mean": 841.8,
+  "seeds": 20,
+  "live_vs_ours": [
+   0.4,
+   -0.5,
+   1.3
+  ],
+  "never_arrived": {
+   "fixed": 0,
+   "live": 0,
+   "poster": 0,
+   "poster+speed": 0,
+   "ours": 0,
+   "rule": 0
+  },
+  "hit_share": 0.21,
+  "checks": [
+   [
+    "loses at most 2 s a trip",
+    true,
+    "+8.3 s a trip against fixed (+5.7 to +10.8)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 3, same stretch at most 1 times"
+   ]
+  ],
+  "ours_saves_on_crowded_trips": 38.5,
+  "poster_checks": [
+   [
+    "loses at most 2 s a trip",
+    true,
+    "+5.1 s a trip against fixed (+1.6 to +8.5)"
+   ],
+   [
+    "no flapping",
+    false,
+    "most changes 14, same stretch at most 8 times"
+   ]
+  ]
+ },
+ "new semester": {
+  "saved_vs_fixed": {
+   "live": [
+    8.5,
+    3.0,
+    13.9
+   ],
+   "poster": [
+    -18.7,
+    -30.0,
+    -7.5
+   ],
+   "poster+speed": [
+    8.4,
+    2.7,
+    14.1
+   ],
+   "ours": [
+    9.3,
+    3.3,
+    15.2
+   ],
+   "rule": [
+    9.9,
+    2.5,
+    17.3
+   ],
+   "best": [
+    11.1,
+    4.1,
+    18.1
+   ]
+  },
+  "fixed_mean": 754.3,
+  "seeds": 20,
+  "live_vs_ours": [
+   0.8,
+   -0.2,
+   1.8
+  ],
+  "never_arrived": {
+   "fixed": 0,
+   "live": 0,
+   "poster": 0,
+   "poster+speed": 0,
+   "ours": 0,
+   "rule": 0
+  },
+  "hit_share": 0.21,
+  "checks": [
+   [
+    "loses at most 5 s a trip",
+    true,
+    "+9.3 s a trip against fixed (+3.3 to +15.2)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 3, same stretch at most 1 times"
+   ]
+  ],
+  "ours_saves_on_crowded_trips": 33.2,
+  "poster_checks": [
+   [
+    "loses at most 5 s a trip",
+    false,
+    "-18.7 s a trip against fixed (-30.0 to -7.5)"
+   ],
+   [
+    "no flapping",
+    false,
+    "most changes 25, same stretch at most 13 times"
+   ]
+  ]
+ },
+ "speed set 25 % too fast": {
+  "saved_vs_fixed": {
+   "live": [
+    -2.5,
+    -5.5,
+    0.4
+   ],
+   "poster": [
+    -24.1,
+    -31.7,
+    -16.5
+   ],
+   "poster+speed": [
+    -1.8,
+    -2.9,
+    -0.7
+   ],
+   "ours": [
+    -2.5,
+    -5.5,
+    0.5
+   ],
+   "rule": [
+    -2.5,
+    -5.5,
+    0.4
+   ],
+   "best": [
+    0.4,
+    -0.3,
+    1.2
+   ]
+  },
+  "fixed_mean": 742.6,
+  "seeds": 20,
+  "live_vs_ours": [
+   0.0,
+   -0.1,
+   0.1
+  ],
+  "never_arrived": {
+   "fixed": 0,
+   "live": 0,
+   "poster": 0,
+   "poster+speed": 0,
+   "ours": 0,
+   "rule": 0
+  },
+  "hit_share": 0,
+  "checks": [
+   [
+    "loses at most 1 s a trip",
+    false,
+    "-2.5 s a trip against fixed (-5.5 to +0.5)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 1, same stretch at most 1 times"
+   ]
+  ],
+  "ours_saves_on_crowded_trips": null,
+  "poster_checks": [
+   [
+    "loses at most 1 s a trip",
+    false,
+    "-24.1 s a trip against fixed (-31.7 to -16.5)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 1, same stretch at most 1 times"
+   ]
+  ]
+ },
+ "speed set 25 % too slow": {
+  "saved_vs_fixed": {
+   "live": [
+    -0.2,
+    -1.1,
+    0.7
+   ],
+   "poster": [
+    -26.1,
+    -34.3,
+    -18.0
+   ],
+   "poster+speed": [
+    0.4,
+    0.1,
+    0.7
+   ],
+   "ours": [
+    -0.2,
+    -1.1,
+    0.7
+   ],
+   "rule": [
+    -0.2,
+    -1.1,
+    0.7
+   ],
+   "best": [
+    0.3,
+    -0.2,
+    0.8
+   ]
+  },
+  "fixed_mean": 735.4,
+  "seeds": 20,
+  "live_vs_ours": [
+   0.0,
+   -0.0,
+   0.0
+  ],
+  "never_arrived": {
+   "fixed": 0,
+   "live": 0,
+   "poster": 0,
+   "poster+speed": 0,
+   "ours": 0,
+   "rule": 0
+  },
+  "hit_share": 0,
+  "checks": [
+   [
+    "loses at most 1 s a trip",
+    true,
+    "-0.2 s a trip against fixed (-1.1 to +0.7)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 1, same stretch at most 1 times"
+   ]
+  ],
+  "ours_saves_on_crowded_trips": null,
+  "poster_checks": [
+   [
+    "loses at most 1 s a trip",
+    false,
+    "-26.1 s a trip against fixed (-34.3 to -18.0)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 1, same stretch at most 1 times"
+   ]
+  ]
+ },
+ "speed set 25 % too fast, heavy": {
+  "saved_vs_fixed": {
+   "live": [
+    3.9,
+    1.0,
+    6.8
+   ],
+   "poster": [
+    -16.4,
+    -24.9,
+    -7.9
+   ],
+   "poster+speed": [
+    6.2,
+    1.7,
+    10.8
+   ],
+   "ours": [
+    6.9,
+    2.5,
+    11.3
+   ],
+   "rule": [
+    6.7,
+    2.1,
+    11.3
+   ],
+   "best": [
+    10.6,
+    5.2,
+    15.9
+   ]
+  },
+  "fixed_mean": 809.1,
+  "seeds": 20,
+  "live_vs_ours": [
+   3.1,
+   0.5,
+   5.6
+  ],
+  "never_arrived": {
+   "fixed": 0,
+   "live": 0,
+   "poster": 0,
+   "poster+speed": 0,
+   "ours": 0,
+   "rule": 0
+  },
+  "hit_share": 0.21,
+  "checks": [
+   [
+    "saves time",
+    true,
+    "+6.9 s a trip against fixed (+2.5 to +11.3)"
+   ],
+   [
+    "history beats live-only",
+    true,
+    "+3.1 s a trip against live-only (+0.5 to +5.6)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 2, same stretch at most 1 times"
+   ]
+  ],
+  "ours_saves_on_crowded_trips": 38.3,
+  "poster_checks": [
+   [
+    "saves time",
+    false,
+    "-16.4 s a trip against fixed (-24.9 to -7.9)"
+   ],
+   [
+    "history beats live-only",
+    false,
+    "-20.3 s a trip against live-only (-28.5 to -12.1)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 6, same stretch at most 2 times"
+   ]
+  ]
+ },
+ "crowd starts late": {
+  "saved_vs_fixed": {
+   "live": [
+    5.4,
+    2.4,
+    8.3
+   ],
+   "poster": [
+    -19.4,
+    -27.6,
+    -11.3
+   ],
+   "poster+speed": [
+    3.9,
+    0.4,
+    7.4
+   ],
+   "ours": [
+    5.9,
+    2.6,
+    9.1
+   ],
+   "rule": [
+    -1.1,
+    -6.8,
+    4.5
+   ],
+   "best": [
+    8.5,
+    4.9,
+    12.1
+   ]
+  },
+  "fixed_mean": 786.7,
+  "seeds": 20,
+  "live_vs_ours": [
+   0.5,
+   -0.2,
+   1.2
+  ],
+  "never_arrived": {
+   "fixed": 0,
+   "live": 0,
+   "poster": 0,
+   "poster+speed": 0,
+   "ours": 0,
+   "rule": 0
+  },
+  "hit_share": 0.2,
+  "checks": [
+   [
+    "saves time",
+    true,
+    "+5.9 s a trip against fixed (+2.6 to +9.1)"
+   ],
+   [
+    "history beats live-only",
+    false,
+    "+0.5 s a trip against live-only (-0.2 to +1.2)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 3, same stretch at most 1 times"
+   ]
+  ],
+  "ours_saves_on_crowded_trips": 32.6,
+  "poster_checks": [
+   [
+    "saves time",
+    false,
+    "-19.4 s a trip against fixed (-27.6 to -11.3)"
+   ],
+   [
+    "history beats live-only",
+    false,
+    "-24.8 s a trip against live-only (-32.6 to -17.0)"
+   ],
+   [
+    "no flapping",
+    false,
+    "most changes 46, same stretch at most 23 times"
+   ]
+  ]
+ },
+ "crowd after class starts": {
+  "saved_vs_fixed": {
+   "live": [
+    6.2,
+    3.4,
+    9.1
+   ],
+   "poster": [
+    -23.6,
+    -33.4,
+    -13.8
+   ],
+   "poster+speed": [
+    7.3,
+    3.8,
+    10.7
+   ],
+   "ours": [
+    7.2,
+    3.8,
+    10.6
+   ],
+   "rule": [
+    -6.1,
+    -13.1,
+    0.9
+   ],
+   "best": [
+    8.7,
+    5.1,
+    12.3
+   ]
+  },
+  "fixed_mean": 770.9,
+  "seeds": 20,
+  "live_vs_ours": [
+   0.9,
+   0.1,
+   1.8
+  ],
+  "never_arrived": {
+   "fixed": 0,
+   "live": 0,
+   "poster": 0,
+   "poster+speed": 0,
+   "ours": 0,
+   "rule": 0
+  },
+  "hit_share": 0.18,
+  "checks": [
+   [
+    "saves time",
+    true,
+    "+7.2 s a trip against fixed (+3.8 to +10.6)"
+   ],
+   [
+    "history beats live-only",
+    true,
+    "+0.9 s a trip against live-only (+0.1 to +1.8)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 3, same stretch at most 1 times"
+   ]
+  ],
+  "ours_saves_on_crowded_trips": 40.8,
+  "poster_checks": [
+   [
+    "saves time",
+    false,
+    "-23.6 s a trip against fixed (-33.4 to -13.8)"
+   ],
+   [
+    "history beats live-only",
+    false,
+    "-29.8 s a trip against live-only (-39.6 to -20.0)"
+   ],
+   [
+    "no flapping",
+    false,
+    "most changes 6, same stretch at most 3 times"
+   ]
+  ]
+ },
+ "crowd sizes of their own": {
+  "saved_vs_fixed": {
+   "live": [
+    4.0,
+    2.0,
+    6.0
+   ],
+   "poster": [
+    -22.3,
+    -31.0,
+    -13.6
+   ],
+   "poster+speed": [
+    7.0,
+    3.9,
+    10.1
+   ],
+   "ours": [
+    5.7,
+    2.8,
+    8.6
+   ],
+   "rule": [
+    5.1,
+    0.7,
+    9.5
+   ],
+   "best": [
+    8.2,
+    4.7,
+    11.8
+   ]
+  },
+  "fixed_mean": 790.8,
+  "seeds": 20,
+  "live_vs_ours": [
+   1.7,
+   0.3,
+   3.0
+  ],
+  "never_arrived": {
+   "fixed": 0,
+   "live": 0,
+   "poster": 0,
+   "poster+speed": 0,
+   "ours": 0,
+   "rule": 0
+  },
+  "hit_share": 0.21,
+  "checks": [
+   [
+    "saves time",
+    true,
+    "+5.7 s a trip against fixed (+2.8 to +8.6)"
+   ],
+   [
+    "history beats live-only",
+    true,
+    "+1.7 s a trip against live-only (+0.3 to +3.0)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 3, same stretch at most 1 times"
+   ]
+  ],
+  "ours_saves_on_crowded_trips": 29.9,
+  "poster_checks": [
+   [
+    "saves time",
+    false,
+    "-22.3 s a trip against fixed (-31.0 to -13.6)"
+   ],
+   [
+    "history beats live-only",
+    false,
+    "-26.3 s a trip against live-only (-34.4 to -18.2)"
+   ],
+   [
+    "no flapping",
+    false,
+    "most changes 37, same stretch at most 19 times"
+   ]
+  ]
+ },
+ "crowd on the way round too": {
+  "saved_vs_fixed": {
+   "live": [
+    1.9,
+    -1.6,
+    5.4
+   ],
+   "poster": [
+    -21.7,
+    -30.8,
+    -12.7
+   ],
+   "poster+speed": [
+    5.6,
+    2.8,
+    8.5
+   ],
+   "ours": [
+    3.9,
+    -0.2,
+    8.0
+   ],
+   "rule": [
+    4.7,
+    0.2,
+    9.3
+   ],
+   "best": [
+    7.5,
+    4.3,
+    10.6
+   ]
+  },
+  "fixed_mean": 804.4,
+  "seeds": 20,
+  "live_vs_ours": [
+   2.0,
+   -0.5,
+   4.5
+  ],
+  "never_arrived": {
+   "fixed": 0,
+   "live": 0,
+   "poster": 0,
+   "poster+speed": 0,
+   "ours": 0,
+   "rule": 0
+  },
+  "hit_share": 0.21,
+  "checks": [
+   [
+    "loses at most 3 s a trip",
+    true,
+    "+3.9 s a trip against fixed (-0.2 to +8.0)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 3, same stretch at most 1 times"
+   ]
+  ],
+  "ours_saves_on_crowded_trips": 17.4,
+  "poster_checks": [
+   [
+    "loses at most 3 s a trip",
+    false,
+    "-21.7 s a trip against fixed (-30.8 to -12.7)"
+   ],
+   [
+    "no flapping",
+    false,
+    "most changes 10, same stretch at most 3 times"
+   ]
+  ]
+ },
+ "crowd disappears": {
+  "saved_vs_fixed": {
+   "live": [
+    -0.9,
+    -2.9,
+    1.1
+   ],
+   "poster": [
+    -25.0,
+    -32.6,
+    -17.5
+   ],
+   "poster+speed": [
+    -0.8,
+    -1.7,
+    0.1
+   ],
+   "ours": [
+    -1.7,
+    -3.9,
+    0.6
+   ],
+   "rule": [
+    -8.6,
+    -12.6,
+    -4.7
+   ],
+   "best": [
+    0.3,
+    -0.4,
+    0.9
+   ]
+  },
+  "fixed_mean": 698.2,
+  "seeds": 20,
+  "live_vs_ours": [
+   -0.8,
+   -1.3,
+   -0.2
+  ],
+  "never_arrived": {
+   "fixed": 0,
+   "live": 0,
+   "poster": 0,
+   "poster+speed": 0,
+   "ours": 0,
+   "rule": 0
+  },
+  "hit_share": 0,
+  "checks": [
+   [
+    "loses at most 5 s a trip",
+    true,
+    "-1.7 s a trip against fixed (-3.9 to +0.6)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 1, same stretch at most 1 times"
+   ]
+  ],
+  "ours_saves_on_crowded_trips": null,
+  "poster_checks": [
+   [
+    "loses at most 5 s a trip",
+    false,
+    "-25.0 s a trip against fixed (-32.6 to -17.5)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 1, same stretch at most 1 times"
+   ]
+  ]
+ },
+ "two trips a week": {
+  "saved_vs_fixed": {
+   "live": [
+    7.0,
+    3.8,
+    10.3
+   ],
+   "poster": [
+    -8.2,
+    -12.0,
+    -4.3
+   ],
+   "poster+speed": [
+    6.1,
+    2.2,
+    10.0
+   ],
+   "ours": [
+    6.9,
+    3.7,
+    10.2
+   ],
+   "rule": [
+    8.0,
+    4.3,
+    11.6
+   ],
+   "best": [
+    9.1,
+    4.9,
+    13.3
+   ]
+  },
+  "fixed_mean": 662.5,
+  "seeds": 20,
+  "live_vs_ours": [
+   -0.1,
+   -0.3,
+   0.1
+  ],
+  "never_arrived": {
+   "fixed": 0,
+   "live": 0,
+   "poster": 0,
+   "poster+speed": 0,
+   "ours": 0,
+   "rule": 0
+  },
+  "hit_share": 0.26,
+  "checks": [
+   [
+    "loses at most 3 s a trip",
+    true,
+    "+6.9 s a trip against fixed (+3.7 to +10.2)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 2, same stretch at most 1 times"
+   ]
+  ],
+  "ours_saves_on_crowded_trips": 24.2,
+  "poster_checks": [
+   [
+    "loses at most 3 s a trip",
+    false,
+    "-8.2 s a trip against fixed (-12.0 to -4.3)"
+   ],
+   [
+    "no flapping",
+    false,
+    "most changes 23, same stretch at most 12 times"
+   ]
+  ]
+ },
+ "one freak delay": {
+  "saved_vs_fixed": {
+   "live": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "poster": [
+    -17.0,
+    -23.6,
+    -10.5
+   ],
+   "poster+speed": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "ours": [
+    -0.3,
+    -0.9,
+    0.3
+   ],
+   "rule": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "best": [
+    -0.1,
+    -0.6,
+    0.4
+   ]
+  },
+  "fixed_mean": 799.9,
+  "seeds": 20,
+  "live_vs_ours": [
+   -0.3,
+   -0.9,
+   0.3
+  ],
+  "never_arrived": {
+   "fixed": 0,
+   "live": 0,
+   "poster": 0,
+   "poster+speed": 0,
+   "ours": 0,
+   "rule": 0
+  },
+  "hit_share": 0,
+  "checks": [
+   [
+    "loses at most 3 s a trip",
+    true,
+    "-0.3 s a trip against fixed (-0.9 to +0.3)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 0, same stretch at most 1 times"
+   ]
+  ],
+  "ours_saves_on_crowded_trips": null,
+  "poster_checks": [
+   [
+    "loses at most 3 s a trip",
+    false,
+    "-17.0 s a trip against fixed (-23.6 to -10.5)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 2, same stretch at most 1 times"
+   ]
+  ]
+ },
+ "one freak delay, cheap way round": {
+  "saved_vs_fixed": {
+   "live": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "poster": [
+    -14.0,
+    -20.0,
+    -7.9
+   ],
+   "poster+speed": [
+    -0.1,
+    -0.2,
+    -0.0
+   ],
+   "ours": [
+    -0.6,
+    -1.5,
+    0.4
+   ],
+   "rule": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "best": [
+    0.1,
+    -0.2,
+    0.5
+   ]
+  },
+  "fixed_mean": 665.7,
+  "seeds": 20,
+  "live_vs_ours": [
+   -0.6,
+   -1.5,
+   0.4
+  ],
+  "never_arrived": {
+   "fixed": 0,
+   "live": 0,
+   "poster": 0,
+   "poster+speed": 0,
+   "ours": 0,
+   "rule": 0
+  },
+  "hit_share": 0,
+  "checks": [
+   [
+    "loses at most 3 s a trip",
+    true,
+    "-0.6 s a trip against fixed (-1.5 to +0.4)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 0, same stretch at most 1 times"
+   ]
+  ],
+  "ours_saves_on_crowded_trips": null,
+  "poster_checks": [
+   [
+    "loses at most 3 s a trip",
+    false,
+    "-14.0 s a trip against fixed (-20.0 to -7.9)"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 1, same stretch at most 1 times"
+   ]
+  ]
+ },
+ "blocked path": {
+  "saved_vs_fixed": {
+   "live": [
+    2613.9,
+    2479.8,
+    2748.0
+   ],
+   "poster": [
+    1524.8,
+    1335.8,
+    1713.8
+   ],
+   "poster+speed": [
+    1372.7,
+    1177.0,
+    1568.4
+   ],
+   "ours": [
+    2615.0,
+    2481.4,
+    2748.6
+   ],
+   "rule": [
+    2613.9,
+    2479.8,
+    2748.0
+   ],
+   "best": [
+    2808.8,
+    2707.4,
+    2910.2
+   ]
+  },
+  "fixed_mean": 3600.0,
+  "seeds": 20,
+  "live_vs_ours": [
+   1.1,
+   -0.5,
+   2.7
+  ],
+  "never_arrived": {
+   "fixed": 1200,
+   "live": 0,
+   "poster": 536,
+   "poster+speed": 603,
+   "ours": 0,
+   "rule": 0
+  },
+  "hit_share": 0,
+  "checks": [
+   [
+    "always arrives",
+    true,
+    "0 of 1200 never arrived"
+   ],
+   [
+    "at most twice the best plus 30 s",
+    false,
+    "worst case +160 s from that limit"
+   ]
+  ],
+  "ours_saves_on_crowded_trips": null,
+  "poster_checks": [
+   [
+    "always arrives",
+    false,
+    "536 of 1200 never arrived"
+   ],
+   [
+    "at most twice the best plus 30 s",
+    false,
+    "worst case +2699 s from that limit"
+   ]
+  ]
+ },
+ "no way round": {
+  "saved_vs_fixed": {
+   "live": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "poster": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "poster+speed": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "ours": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rule": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "best": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "fixed_mean": 3600.0,
+  "seeds": 9,
+  "live_vs_ours": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "never_arrived": {
+   "fixed": 270,
+   "live": 270,
+   "poster": 270,
+   "poster+speed": 270,
+   "ours": 270,
+   "rule": 270
+  },
+  "hit_share": 0,
+  "checks": [
+   [
+    "never turns back",
+    true,
+    "no route changes"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 0, same stretch at most 1 times"
+   ]
+  ],
+  "ours_saves_on_crowded_trips": null,
+  "poster_checks": [
+   [
+    "never turns back",
+    true,
+    "no route changes"
+   ],
+   [
+    "no flapping",
+    true,
+    "most changes 0, same stretch at most 1 times"
+   ]
+  ]
+ }
+}

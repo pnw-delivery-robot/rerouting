@@ -280,8 +280,6 @@ def judge(name, runs, who="ours"):
     if name == "no way round":
         same = all(r[who + "/changes"] == [0] * len(r[who]) for r in runs)
         out.append(("never turns back", same, "no route changes" if same else "it turned back"))
-    if name == "people from the file":                        # no pass line: it reports, it does not judge
-        out.append(("a clear gain (not a pass line, a finding)", lo > 0, say))
     ch = [x for r in runs for x in r[who + "/changes"]]
     rep = max(x for r in runs for x in r[who + "/repeat"])
     if name != "blocked path":

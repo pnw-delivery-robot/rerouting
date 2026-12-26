@@ -1,6 +1,6 @@
 """Links rerouting/ to Nav2's Route Server. Thin on purpose: every decision is in rerouting/router.py.
 
-    python ros/rerouting_node.py --graph data/pnw_hammond.geojson --server-graph /tmp/campus.geojson --db trips.db
+    ros2 launch ros/rerouting.launch.py             (this node, the Route Server and what starts it)
 It starts in LOG-ONLY mode: it drives the shortest walk, writes the trip log and says on /rerouting/status what it would
 have done. --steer lets it choose. Send a trip as JSON on /rerouting/go:
 {"start": "SULB", "goal": "Calumet Hall"} or junction numbers.
@@ -138,7 +138,9 @@ class ReroutingNode(Node):
             t += cost(i, t) or 0.0
         for i, ps in self.pieces.items():
             a = self.c.links[i][0]
-            x = self.r.extra(i, day, minute + eta.get(a, 0) / 60) if self.steer else 0.0
+            x = 0.0
+            if self.steer:                                  # the server counts at the service speed; we know the real pace
+                x = self.r.extra(i, day, minute + eta.get(a, 0) / 60) + self.r.plain(i) - self.c.metres(i) / self.s.speed_mps
             leave = self.s.switch_s if a in nodes and i not in plan else 0.0
             lens = [math.dist(p, r) for p, r in zip(self.c.links[i][3], self.c.links[i][3][1:])]
             for k, p in enumerate(ps):
@@ -203,7 +205,7 @@ class ReroutingNode(Node):
         a = self.ahead
         if not a.get("people") or self.now()[2] - self.ahead_at > 3:     # old news is no news
             return {}
-        x = extra_seconds(a["people"], a.get("metres_seen", 8), a.get("free_width_m", 2), self.c.metres(link), self.s.speed_mps)
+        x = extra_seconds(a["people"], a.get("metres_seen", 8), a.get("free_width_m", 2), self.c.metres(link), self.r.speed)
         return {link: x} if x > 3 else {}
 
     def on_ahead(self, msg):
@@ -259,13 +261,17 @@ class ReroutingNode(Node):
                 self.say("CALL ATTENDANT: blocked while turning back")
             return
         if not self.steer:
+            if self.stopped > 60:
+                self.say("CALL ATTENDANT: blocked (log only, so I do not turn back)")
             return
         way = self.r.stalled(self.link, self._metres_in(x, y), self.stopped, day, minute)
         if way:
             self.turning_back, self.stopped, self.trail = True, 0.0, []
             self._change_route(way, "going round")
-        elif self.stopped > 60:
+        elif self.stopped > 60 and self.r.stuck:
             self.say("CALL ATTENDANT: blocked and no way round")
+        elif self.stopped > 30:
+            self.say("blocked: waiting a little before going round")
 
     @staticmethod
     def _latest():
@@ -300,14 +306,20 @@ class ReroutingNode(Node):
         walk = self.c.walk[self.link]
         pts = self.c.links[self.link][3]
         (x1, y1), (x2, y2) = self.c.ends(walk)
-        self.log.add(trip=self.trip, map=self.c.version, link=self.link, walk=walk, x1=x1, y1=y1, x2=x2, y2=y2,
-                     day=self.day_in, minute=self.min_in,
+        self.log.add(trip=self.trip, map=self.c.version, link=self.link, x1=x1, y1=y1, x2=x2, y2=y2,
+                     metres=self.c.metres(self.link), day=self.day_in, minute=self.min_in,
                      weekday=self.day_in % 7, predicted_s=plain + self.r.extra(self.link, self.day_in, self.min_in),
-                     actual_s=actual if complete else plain + self.waited, plain_s=plain, stopped_s=self.waited,
+                     actual_s=actual if complete else plain + self.waited, stopped_s=self.waited,
                      turned_deg=round(max(0, math.degrees(self.turned) - _bends(pts))), people=self.people,
                      cause=self.cause, complete=complete, teaches=teaches)
         if teaches:
-            self.h.learn(walk, self.day_in, self.min_in, (actual if complete else plain + self.waited) - plain)
+            before = self.h.speed
+            if complete:
+                self.h.drove(self.c.metres(self.link), actual)
+            self.h.learn(walk, self.day_in, self.min_in, actual - self.r.plain(self.link) if complete else self.waited)
+            if abs(self.h.speed / before - 1) > 0.05:
+                self.say(f"the cart really drives {self.h.speed:.2f} m/s, not {before:.2f}: using that. "
+                         "If it stays, correct service_speed in params/cart.yaml")
         self.link = None
 
 
@@ -325,12 +337,22 @@ def _bends(pts):
     return sum(abs(math.degrees(math.remainder(b - a, math.tau))) for a, b in zip(h, h[1:]))
 
 
+def server_params(server_graph, speed_mps):
+    """ros/route_server.yaml with its two blanks filled in."""
+    import yaml
+    cfg = yaml.safe_load((Path(__file__).resolve().parent / "route_server.yaml").read_text())
+    p = cfg["route_server"]["ros__parameters"]
+    p["graph_filepath"], p["TimeScorer"]["max_vel"] = str(server_graph), float(speed_mps)
+    return cfg
+
+
 def main():
     import rclpy
 
+    from rerouting import robot
     from rerouting.settings import load
     a = argparse.ArgumentParser()
-    a.add_argument("--graph", required=True)
+    a.add_argument("--graph", default=robot.graph())
     a.add_argument("--server-graph", required=True)
     a.add_argument("--db", default="trips.db")
     a.add_argument("--steer", action="store_true")

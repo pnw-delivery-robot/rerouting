@@ -3,6 +3,7 @@ import hashlib
 import heapq
 import json
 import math
+import os
 from collections import defaultdict
 
 
@@ -130,8 +131,10 @@ class Campus:
                 feats.append({"type": "Feature", "properties": {"id": e, "startid": u, "endid": v,
                               "metadata": {"link": i}}, "geometry": {"type": "MultiLineString",
                               "coordinates": [[list(pts[j]), list(pts[j + 1])]]}})
-        with open(path, "w") as f:
+        half = f"{path}.{os.getpid()}"                      # whole or not at all: the server may be reading it
+        with open(half, "w") as f:
             json.dump({"type": "FeatureCollection", "name": "campus_for_route_server", "features": feats}, f)
+        os.replace(half, path)
         return pieces
 
 

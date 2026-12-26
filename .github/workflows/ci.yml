@@ -1,0 +1,23 @@
+# The fast tests, on the robot repo's current map and speed. Simulation only.
+name: tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: rerouting }
+      - uses: actions/checkout@v4
+        with:
+          repository: pnw-delivery-robot/campus-delivery-robot
+          path: campus-delivery-robot
+          sparse-checkout: |
+            params
+            cart_navigation/graphs
+      - run: python3 -m pip install --user -r rerouting/requirements.txt
+      - run: cd rerouting && ./check.sh quick

@@ -173,7 +173,16 @@ def test_no_way_round_means_wait_and_say_so():
     r = router()
     r.start(A, B, 71, 900)
     r.at_junction(A, 71, 900)
-    assert r.stalled(BASE[0], 5, 9999, 71, 900) is None
+    assert r.stalled(BASE[0], 5, 9999, 71, 900) is None and r.stuck
+
+
+def test_waiting_with_a_way_round_does_not_call_the_person():
+    """Found on the real server: it said "no way round" when it was only waiting before taking it."""
+    r = router()
+    r.start(A, B, 71, 900)
+    r.at_junction(A, 71, 900)
+    r.at_junction(CORNER, 71, 902)
+    assert r.stalled(LONG, 30, 5, 71, 903) is None and not r.stuck
 
 
 def test_a_small_saving_is_not_worth_a_change():

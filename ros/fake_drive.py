@@ -23,17 +23,18 @@ from tf2_ros import TransformBroadcaster
 os.environ["ROS_DOMAIN_ID"] = str(1 + os.getpid() % 100)     # runs never hear each other
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "ros")]
-from rerouting_node import ReroutingNode                       # noqa: E402
+from rerouting_node import ReroutingNode, server_params                       # noqa: E402
+from rerouting import robot                                   # noqa: E402
 from rerouting.campus import Campus                            # noqa: E402
 from rerouting.settings import load                             # noqa: E402
 
-GRAPH = Path(os.environ.get("CAMPUS_GRAPH", ROOT / "data/pnw_hammond.geojson"))
+GRAPH = robot.graph()
 FAST = 12.0                                                    # pretend seconds per real second
-TUESDAY_3PM = (1, 15 * 60.0 + 30)                                # the 15:30 classes of config/class_times.yaml
+TUESDAY = (1, 15 * 60.0 + 16)                                    # 15:16: classes just ended, the next start at 15:30
 
 
 class Cart(Node):
-    """Follows /plan at 0.8 m/s, slower in the crowd, and stands still at a block."""
+    """Follows /plan at the service speed, slower in the crowd, and stands still at a block."""
     def __init__(self, clock, slow, block, case="", sees=None):
         super().__init__("pretend_cart")
         self.clock, self.slow, self.block, self.path, self.i, self.xy = clock, slow, block, [], 0, None
@@ -55,7 +56,7 @@ class Cart(Node):
         if self.xy is None:
             return
         self.t += dt
-        go = 0.8 * self.slow(self.xy) * dt
+        go = robot.service_speed() * self.slow(self.xy) * dt
         if self.case == "stop_and_go" and self.t % 24 > 16:    # eight seconds still, sixteen moving: a busy walk, not a block
             go = 0
         if self.case == "estop" and 60 < self.t < 90:
@@ -100,7 +101,7 @@ def drive(case):
     tmp = Path(tempfile.mkdtemp())
     t0 = time.time()
     clock = lambda: (time.time() - t0) * FAST
-    day, minute = TUESDAY_3PM[0] + 70, TUESDAY_3PM[1] - 5
+    day, minute = TUESDAY[0] + 70, TUESDAY[1]
     now = lambda: (day, minute + clock() / 60, clock())
     rclpy.init()
     settings = load()
@@ -112,10 +113,11 @@ def drive(case):
                          steer=case != "log_only", speedup=FAST)
     south = route[5:8]                                         # the main walk's southern part, 120 m
     crowd = case in ("learned", "log_only")
-    if crowd:                                      # six earlier Tuesdays, 270 s lost on the south walk each time
-        for week in range(4, 10):
-            for link in south:
-                node.h.learn(node.c.walk[link], 1 + 7 * week, minute, 270 * node.c.metres(link) / sum(map(node.c.metres, south)))
+    if crowd:                                                  # six earlier Tuesdays and Thursdays in the same slot, at 0.4
+        for week in range(4, 10):                              # of its speed on the southern part
+            for day_ in (1, 3):
+                for link in south:
+                    node.h.learn(node.c.walk[link], day_ + 7 * week, minute, 1.5 * node.c.metres(link) / settings.speed_mps)
     slow = lambda xy: 0.4 if crowd and any(near_line(xy, node.c.links[i][3]) for i in south) else 1.0
     block = None
     if case in ("blocked", "two_blocks"):
@@ -124,8 +126,7 @@ def drive(case):
     second = None
     if case == "two_blocks":                                   # one in front, and one behind once it has turned round
         block, second = (ax + (bx - ax) * 0.6, ay + (by - ay) * 0.6), (ax + (bx - ax) * 0.2, ay + (by - ay) * 0.2)
-    cfg = yaml.safe_load((ROOT / "ros/route_server.yaml").read_text())
-    cfg["route_server"]["ros__parameters"]["graph_filepath"] = str(tmp / "campus.geojson")
+    cfg = server_params(tmp / "campus.geojson", settings.speed_mps)
     (tmp / "p.yaml").write_text(yaml.safe_dump(cfg))
     exe = subprocess.check_output(["ros2", "pkg", "prefix", "nav2_route"], text=True, stderr=subprocess.DEVNULL).strip()
     server = subprocess.Popen([f"{exe}/lib/nav2_route/route_server", "--ros-args", "--params-file", str(tmp / "p.yaml")],
@@ -155,7 +156,7 @@ def drive(case):
         began = clock()
         node.go(start, goal)
         again = case != "new_goal"
-        while node.done is None and clock() - began < (600 if case == "two_blocks" else 1000):
+        while node.done is None and clock() - began < (1000 if case == "two_blocks" else 1800):
             ex.spin_once(0.05)
             if second and node.turning_back:
                 cart.block = second
@@ -164,10 +165,12 @@ def drive(case):
                 again = True
             if case == "server_dies" and clock() - began > 60 and server.poll() is None:
                 server.kill()
-        rows = node.log.db.execute("SELECT link, round(plain_s), round(actual_s), round(stopped_s), turned_deg, cause, complete FROM stretch").fetchall()
+        rows = node.log.db.execute("SELECT link, round(metres), round(predicted_s), round(actual_s), round(stopped_s), turned_deg, cause, complete FROM stretch").fetchall()
         if node.done == "failed":
             print((tmp / "server.log").read_text()[-1500:], file=sys.stderr)
         return {"case": case, "end": node.done, "seconds": round(clock() - began), "metres": round(cart.metres),
+                "changes": sum(e[0] in ("faster way", "going round") for e in node.events),
+                "shortest": next((e[1] for e in node.events if e[0] == "plan"), None) == route,
                 "events": node.events, "log": rows}
     finally:
         server.kill()                                          # it ignores a polite stop while a trip is running

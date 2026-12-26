@@ -3,7 +3,7 @@ route_server:
     use_sim_time: false
     route_frame: map
     base_frame: base_link
-    graph_filepath: ""                # set by the launch: the file rerouting.campus writes, not the committed one
+    graph_filepath: ""                # filled in at start: the file rerouting/campus.py writes, not the committed one
     # Seconds plus seconds. TimeScorer is plain driving time at the cart's speed; DynamicEdgesScorer adds the learned
     # delay. If the rerouting node dies the server still gives the shortest walk.
     edge_cost_functions: ["TimeScorer", "DynamicEdgesScorer"]

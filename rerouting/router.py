@@ -4,6 +4,7 @@
     r.start(start, goal, day, minute)      -> list of link ids
     r.at_junction(node, day, minute, seen) -> list of link ids still to drive   seen = {link: extra seconds seen ahead}
     r.stalled(link, metres_in, waited_s, day, minute) -> None (keep waiting) or the way round, from the link's start
+                                              r.stuck says whether waiting is all that is left
     A blocked walk is closed for closed_minutes. If that leaves no way at all, the answer is to wait and call the person.
 """
 import math
@@ -14,6 +15,7 @@ class Router:
         self.c, self.h, self.s = campus, history, settings
         self.plan, self.goal, self.seen, self.switches, self.driven, self.backs = [], None, {}, 0, set(), 0
         self.closed = {}                                    # walk -> (day, minute) it opens again; outlives a trip
+        self.stuck = False                                  # after stalled(): there is no way round, a person is needed
 
     @property
     def speed(self):
@@ -71,7 +73,7 @@ class Router:
     def stalled(self, link, metres_in, waited_s, day, minute):
         """Wait about as long as going round would cost, at most max_wait_s, then go round. Nobody knows how long a
         stall lasts; waiting as long as the other choice costs is the standard answer to that (the ski-rental rule)."""
-        walk = self.c.walk[link]
+        walk, self.stuck = self.c.walk[link], True
         if (day, minute) < self.closed.get(walk, (0, 0)):
             return None                                     # already turned back here once: a person's job now
         rest = self.plan[1:]
@@ -82,6 +84,7 @@ class Router:
         ahead = (self.c.metres(link) - metres_in) / self.speed + self.c.cost_of(rest, cost)
         if way is None:
             return None                                     # no way round: wait, and tell the person beside the cart
+        self.stuck = False
         if waited_s < min(back + t - ahead, self.s.max_wait_s):
             return None
         self.closed[walk] = (day, minute + self.s.closed_minutes)

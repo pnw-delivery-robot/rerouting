@@ -1,0 +1,192 @@
+
+== no crowds: fixed route 497.2 s a trip, 20 seeds, 0% of trips meet a crowd
+   live        saves    -1.4 s  (-2.8 to +0.0)   never arrived: 0
+   poster      saves    -3.8 s  (-5.4 to -2.3)   never arrived: 0
+   poster_0.8  saves    +0.2 s  (+0.0 to +0.4)   never arrived: 0
+   ours        saves    -1.4 s  (-2.8 to +0.0)   never arrived: 0
+   rule        saves    -1.4 s  (-2.8 to +0.0)   never arrived: 0
+   best        saves    +0.9 s  (+0.0 to +1.8)   never arrived: 0
+   FAIL  loses at most 1 s a trip: -1.4 s a trip against fixed (-2.8 to +0.0)
+   PASS  no flapping: most changes 1, same stretch at most 1 times
+
+== mild crowds: fixed route 482.0 s a trip, 20 seeds, 23% of trips meet a crowd
+   live        saves    -1.0 s  (-2.2 to +0.1)   never arrived: 0
+   poster      saves    -2.4 s  (-3.7 to -1.1)   never arrived: 0
+   poster_0.8  saves    +0.7 s  (+0.2 to +1.3)   never arrived: 0
+   ours        saves    -1.0 s  (-2.2 to +0.3)   never arrived: 0
+   rule        saves    -0.6 s  (-1.9 to +0.7)   never arrived: 0
+   best        saves    +1.5 s  (+0.6 to +2.4)   never arrived: 0
+   on the trips that meet the crowd, ours saves +0.4 s
+   PASS  loses at most 2 s a trip: -1.0 s a trip against fixed (-2.2 to +0.3)
+   PASS  no flapping: most changes 1, same stretch at most 1 times
+
+== heavy, south half: fixed route 471.5 s a trip, 20 seeds, 28% of trips meet a crowd
+   live        saves    +4.2 s  (-0.5 to +8.9)   never arrived: 0
+   poster      saves    +4.5 s  (+0.7 to +8.4)   never arrived: 0
+   poster_0.8  saves    +7.9 s  (+4.3 to +11.4)   never arrived: 0
+   ours        saves    +5.1 s  (+0.0 to +10.1)   never arrived: 0
+   rule        saves    +5.8 s  (+0.6 to +11.0)   never arrived: 0
+   best        saves    +9.8 s  (+5.8 to +13.8)   never arrived: 0
+   on the trips that meet the crowd, ours saves +27.4 s
+   PASS  saves time: +5.1 s a trip against fixed (+0.0 to +10.1)
+   PASS  history beats live-only: +0.9 s a trip against live-only (+0.0 to +1.8)
+   PASS  no flapping: most changes 3, same stretch at most 1 times
+
+== heavy, north half: fixed route 533.9 s a trip, 20 seeds, 28% of trips meet a crowd
+   live        saves    +5.9 s  (+1.4 to +10.5)   never arrived: 0
+   poster      saves    +5.8 s  (+1.9 to +9.7)   never arrived: 0
+   poster_0.8  saves    +7.6 s  (+3.4 to +11.9)   never arrived: 0
+   ours        saves    +7.0 s  (+2.2 to +11.8)   never arrived: 0
+   rule        saves    +8.7 s  (+3.5 to +14.0)   never arrived: 0
+   best        saves   +11.3 s  (+6.2 to +16.3)   never arrived: 0
+   on the trips that meet the crowd, ours saves +29.0 s
+   PASS  saves time: +7.0 s a trip against fixed (+2.2 to +11.8)
+   FAIL  history beats live-only: +1.1 s a trip against live-only (-0.1 to +2.3)
+   PASS  no flapping: most changes 3, same stretch at most 1 times
+
+== few trips: fixed route 518.3 s a trip, 20 seeds, 27% of trips meet a crowd
+   live        saves    +0.8 s  (-6.3 to +7.9)   never arrived: 0
+   poster      saves    +4.9 s  (+1.5 to +8.2)   never arrived: 0
+   poster_0.8  saves    +5.2 s  (+1.9 to +8.4)   never arrived: 0
+   ours        saves    +1.0 s  (-6.1 to +8.0)   never arrived: 0
+   rule        saves    +4.2 s  (-3.7 to +12.1)   never arrived: 0
+   best        saves   +10.3 s  (+5.1 to +15.4)   never arrived: 0
+   on the trips that meet the crowd, ours saves +20.4 s
+   PASS  loses at most 2 s a trip: +1.0 s a trip against fixed (-6.1 to +8.0)
+   PASS  no flapping: most changes 2, same stretch at most 1 times
+
+== new semester: fixed route 509.4 s a trip, 20 seeds, 21% of trips meet a crowd
+   live        saves    +7.7 s  (+1.0 to +14.4)   never arrived: 0
+   poster      saves    +3.9 s  (-2.6 to +10.3)   never arrived: 0
+   poster_0.8  saves    +8.1 s  (+1.3 to +14.8)   never arrived: 0
+   ours        saves    +9.0 s  (+1.9 to +16.1)   never arrived: 0
+   rule        saves    +9.7 s  (+2.5 to +16.9)   never arrived: 0
+   best        saves   +10.1 s  (+3.2 to +17.1)   never arrived: 0
+   on the trips that meet the crowd, ours saves +38.4 s
+   PASS  loses at most 5 s a trip: +9.0 s a trip against fixed (+1.9 to +16.1)
+   PASS  no flapping: most changes 2, same stretch at most 1 times
+
+== wrong timetable: fixed route 619.3 s a trip, 20 seeds, 28% of trips meet a crowd
+   live        saves   +10.1 s  (+5.2 to +15.0)   never arrived: 0
+   poster      saves    +7.0 s  (+2.8 to +11.2)   never arrived: 0
+   poster_0.8  saves   +10.8 s  (+7.5 to +14.2)   never arrived: 0
+   ours        saves   +10.6 s  (+5.6 to +15.5)   never arrived: 0
+   rule        saves    +4.0 s  (-0.2 to +8.2)   never arrived: 0
+   best        saves   +15.6 s  (+11.0 to +20.1)   never arrived: 0
+   on the trips that meet the crowd, ours saves +38.8 s
+   PASS  loses at most 3 s a trip: +10.6 s a trip against fixed (+5.6 to +15.5)
+   PASS  no flapping: most changes 3, same stretch at most 1 times
+
+== no timetable: fixed route 563.6 s a trip, 20 seeds, 28% of trips meet a crowd
+   live        saves    +8.2 s  (+4.5 to +11.8)   never arrived: 0
+   poster      saves    +8.1 s  (+4.9 to +11.2)   never arrived: 0
+   poster_0.8  saves   +10.9 s  (+7.1 to +14.6)   never arrived: 0
+   ours        saves    +8.9 s  (+5.1 to +12.6)   never arrived: 0
+   rule        saves    +8.2 s  (+4.5 to +11.8)   never arrived: 0
+   best        saves   +17.1 s  (+10.5 to +23.7)   never arrived: 0
+   on the trips that meet the crowd, ours saves +36.8 s
+   PASS  saves time: +8.9 s a trip against fixed (+5.1 to +12.6)
+   PASS  history beats live-only: +0.7 s a trip against live-only (+0.0 to +1.3)
+   PASS  no flapping: most changes 3, same stretch at most 1 times
+
+== crowd starts late: fixed route 577.9 s a trip, 20 seeds, 28% of trips meet a crowd
+   live        saves    +9.5 s  (+4.9 to +14.1)   never arrived: 0
+   poster      saves    +7.6 s  (+3.5 to +11.6)   never arrived: 0
+   poster_0.8  saves   +12.5 s  (+7.6 to +17.4)   never arrived: 0
+   ours        saves   +12.7 s  (+6.8 to +18.6)   never arrived: 0
+   rule        saves    +9.5 s  (+4.2 to +14.8)   never arrived: 0
+   best        saves   +18.6 s  (+12.7 to +24.5)   never arrived: 0
+   on the trips that meet the crowd, ours saves +52.0 s
+   PASS  saves time: +12.7 s a trip against fixed (+6.8 to +18.6)
+   PASS  history beats live-only: +3.2 s a trip against live-only (+0.9 to +5.5)
+   PASS  no flapping: most changes 3, same stretch at most 1 times
+
+== crowd after class starts: fixed route 479.7 s a trip, 20 seeds, 28% of trips meet a crowd
+   live        saves    +9.4 s  (+4.4 to +14.5)   never arrived: 0
+   poster      saves    +8.5 s  (+4.6 to +12.5)   never arrived: 0
+   poster_0.8  saves   +14.4 s  (+9.2 to +19.6)   never arrived: 0
+   ours        saves   +13.5 s  (+7.8 to +19.3)   never arrived: 0
+   rule        saves    +7.5 s  (+2.4 to +12.7)   never arrived: 0
+   best        saves   +18.2 s  (+12.6 to +23.8)   never arrived: 0
+   on the trips that meet the crowd, ours saves +49.6 s
+   PASS  saves time: +13.5 s a trip against fixed (+7.8 to +19.3)
+   PASS  history beats live-only: +4.1 s a trip against live-only (+1.1 to +7.1)
+   PASS  no flapping: most changes 2, same stretch at most 1 times
+
+== crowd on the way round too: fixed route 520.5 s a trip, 20 seeds, 28% of trips meet a crowd
+   live        saves    +4.7 s  (-0.4 to +9.8)   never arrived: 0
+   poster      saves    -1.0 s  (-6.4 to +4.4)   never arrived: 0
+   poster_0.8  saves    +6.8 s  (+2.3 to +11.2)   never arrived: 0
+   ours        saves    +7.1 s  (+3.5 to +10.8)   never arrived: 0
+   rule        saves    +8.1 s  (+4.3 to +12.0)   never arrived: 0
+   best        saves   +10.8 s  (+6.8 to +14.8)   never arrived: 0
+   on the trips that meet the crowd, ours saves +29.1 s
+   PASS  loses at most 3 s a trip: +7.1 s a trip against fixed (+3.5 to +10.8)
+   PASS  no flapping: most changes 3, same stretch at most 1 times
+
+== crowd disappears: fixed route 575.4 s a trip, 20 seeds, 0% of trips meet a crowd
+   live        saves    -2.3 s  (-5.0 to +0.4)   never arrived: 0
+   poster      saves    -4.7 s  (-7.5 to -1.8)   never arrived: 0
+   poster_0.8  saves    +0.7 s  (+0.2 to +1.1)   never arrived: 0
+   ours        saves    -2.6 s  (-5.4 to +0.2)   never arrived: 0
+   rule        saves   -12.3 s  (-19.4 to -5.3)   never arrived: 0
+   best        saves    +0.7 s  (-0.1 to +1.5)   never arrived: 0
+   PASS  loses at most 5 s a trip: -2.6 s a trip against fixed (-5.4 to +0.2)
+   PASS  no flapping: most changes 1, same stretch at most 1 times
+
+== two trips a week: fixed route 542.5 s a trip, 20 seeds, 30% of trips meet a crowd
+   live        saves   +10.9 s  (+5.0 to +16.9)   never arrived: 0
+   poster      saves    +8.7 s  (+2.9 to +14.6)   never arrived: 0
+   poster_0.8  saves   +11.1 s  (+5.6 to +16.7)   never arrived: 0
+   ours        saves   +11.9 s  (+6.0 to +17.9)   never arrived: 0
+   rule        saves   +17.2 s  (+10.7 to +23.7)   never arrived: 0
+   best        saves   +18.8 s  (+12.3 to +25.2)   never arrived: 0
+   on the trips that meet the crowd, ours saves +39.7 s
+   PASS  loses at most 3 s a trip: +11.9 s a trip against fixed (+6.0 to +17.9)
+   PASS  no flapping: most changes 2, same stretch at most 1 times
+
+== one freak delay: fixed route 506.5 s a trip, 20 seeds, 0% of trips meet a crowd
+   live        saves    +0.0 s  (+0.0 to +0.0)   never arrived: 0
+   poster      saves    -1.9 s  (-2.8 to -1.0)   never arrived: 0
+   poster_0.8  saves    -0.0 s  (-0.0 to +0.0)   never arrived: 0
+   ours        saves    -1.0 s  (-2.1 to +0.2)   never arrived: 0
+   rule        saves    +0.0 s  (+0.0 to +0.0)   never arrived: 0
+   best        saves    +0.2 s  (-0.1 to +0.5)   never arrived: 0
+   PASS  loses at most 3 s a trip: -1.0 s a trip against fixed (-2.1 to +0.2)
+   PASS  no flapping: most changes 0, same stretch at most 1 times
+
+== one freak delay, cheap way round: fixed route 536.3 s a trip, 20 seeds, 0% of trips meet a crowd
+   live        saves    +0.0 s  (+0.0 to +0.0)   never arrived: 0
+   poster      saves    -2.7 s  (-4.4 to -1.0)   never arrived: 0
+   poster_0.8  saves    -0.0 s  (-0.1 to +0.0)   never arrived: 0
+   ours        saves    -0.1 s  (-0.2 to +0.0)   never arrived: 0
+   rule        saves    +0.0 s  (+0.0 to +0.0)   never arrived: 0
+   best        saves    +0.2 s  (-0.1 to +0.6)   never arrived: 0
+   PASS  loses at most 3 s a trip: -0.1 s a trip against fixed (-0.2 to +0.0)
+   PASS  no flapping: most changes 0, same stretch at most 1 times
+
+== blocked path: fixed route 3600.0 s a trip, 20 seeds, 0% of trips meet a crowd
+   live        saves +2919.8 s  (+2824.3 to +3015.4)   never arrived: 0
+   poster      saves +1690.3 s  (+1490.3 to +1890.4)   never arrived: 527
+   poster_0.8  saves +1630.5 s  (+1429.5 to +1831.6)   never arrived: 546
+   ours        saves +2935.5 s  (+2837.9 to +3033.1)   never arrived: 0
+   rule        saves +2919.8 s  (+2824.3 to +3015.4)   never arrived: 0
+   best        saves +3041.8 s  (+2956.9 to +3126.7)   never arrived: 0
+   PASS  always arrives: 0 of 1200 never arrived
+   FAIL  at most twice the best plus 30 s: worst case +456 s from that limit
+
+== no way round: fixed route 3600.0 s a trip, 10 seeds, 0% of trips meet a crowd
+   live        saves    +0.0 s  (+0.0 to +0.0)   never arrived: 300
+   poster      saves    +0.0 s  (+0.0 to +0.0)   never arrived: 300
+   poster_0.8  saves    +0.0 s  (+0.0 to +0.0)   never arrived: 300
+   ours        saves    +0.0 s  (+0.0 to +0.0)   never arrived: 300
+   rule        saves    +0.0 s  (+0.0 to +0.0)   never arrived: 300
+   best        saves    +0.0 s  (+0.0 to +0.0)   never arrived: 0
+   PASS  never turns back: no route changes
+   PASS  no flapping: most changes 0, same stretch at most 1 times
+
+3 pass lines failed for our version
+
+real	5m19.018s
+user	21m8.352s
+sys	0m0.334s

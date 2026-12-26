@@ -1,6 +1,6 @@
 """SUMO's floating-car output -> the people file of sumo/README.md.
 
-    sumo -c campus.sumocfg --fcd-output monday_1.fcd.xml --person-device.fcd.probability 1
+    sumo -c campus.sumocfg --fcd-output monday_1.fcd.xml
     python -m experiments.from_sumo --graph data/pnw_hammond.geojson --weekday 0 --run 1 --begin 420 monday_1.fcd.xml >> people.csv
 
 --begin: the minute of the day at SUMO's time 0. The network's coordinates must be the campus map's metres; if netconvert
