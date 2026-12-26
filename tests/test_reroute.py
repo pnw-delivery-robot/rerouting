@@ -2,12 +2,14 @@
 import json
 import math
 import random
+import re
 from pathlib import Path
 
 import pytest
 
 from experiments.run import GRAPH, MAIN, Fixed, make, main_route, nearby
 from experiments.world import World
+from rerouting import robot
 from rerouting.campus import Campus
 from rerouting.crowd import extra_seconds, share_of_speed
 from rerouting.history import History, TripLog
@@ -18,6 +20,7 @@ from experiments.from_sumo import count
 from experiments.people import Counted
 
 C = Campus(GRAPH)
+V = robot.service_speed()                                         # whatever the robot says today
 A, B = MAIN
 BASE = main_route(C, A, B)
 FIRST, LONG, MID, SOUTH = BASE[0], BASE[1], BASE[3], BASE[7]      # by their place on the route: numbers change with the map
@@ -60,7 +63,7 @@ def test_small_map_used_by_the_experiments_gives_the_same_routes():
     small, rnd = nearby(C, A, B), random.Random(1)
     for _ in range(100):
         slow = {C.walk[i]: rnd.uniform(0, 80) for i in rnd.sample(BASE, 3)}
-        cost = lambda i, _: C.metres(i) / 0.8 + slow.get(C.walk[i], 0)
+        cost = lambda i, _: C.metres(i) / V + slow.get(C.walk[i], 0)
         assert C.route(A, B, cost)[1] == pytest.approx(small.route(A, B, cost)[1])
 
 
@@ -74,57 +77,76 @@ def test_plain_trips_never_pull_it_off_the_shortest_walk_but_do_with_the_posters
     for n in range(20):
         for i in BASE:
             ours.h.learn(C.walk[i], 71, 900, 0.0)
-            poster.learn(i, 900, C.metres(i) / 0.8)
+            poster.learn(i, 900, C.metres(i) / V)
     assert ours.start(A, B, 71, 900) == BASE
     assert poster.start(A, B, 71, 900) != BASE                 # 1.2 m/s makes every walk it has not driven look fast
-
-
-def test_one_freak_delay_changes_nothing_but_a_second_one_does():
-    r = router()
-    r.h.learn(C.walk[MID], 71, 900, 300)
-    assert r.h.extra(C.walk[MID], 71, 900) == 0
-    r.h.learn(C.walk[MID], 78, 900, 300)
-    assert r.h.extra(C.walk[MID], 78, 900) > 20
-
-
-def test_quiet_minutes_do_not_wash_out_the_peak():
-    s = load()
-    s.starts = {"TR": [660]}
-    h, w = History(s), C.walk[SOUTH]
-    for week in range(8):
-        h.learn(w, 7 * week + 1, 655, 100)                     # class change
-        for m in (631, 636, 641, 646):                         # same hour, quiet
-            h.learn(w, 7 * week + 1, m, 0)
-    assert h.extra(w, 57, 655) > 50 and h.extra(w, 57, 640) < 15
-
-
-def test_an_old_semester_fades():
-    h, w = History(load()), C.walk[SOUTH]
-    for n in range(10):
-        h.learn(w, 70 + n % 5, 900, 100)
-    assert h.extra(w, 74, 900) > 60 and h.extra(w, 74 + 180, 900) < 5
-
-
-def test_averages_can_be_rebuilt_from_the_log(tmp_path):
-    s, rnd = load(), random.Random(3)
-    h, log = History(s), TripLog(tmp_path / "t.db")
-    for n in range(50):
-        d, m, x = 70 + n, rnd.uniform(540, 1000), rnd.uniform(0, 90)
-        h.learn(5, d, m, x)
-        log.add(walk=5, day=d, minute=m, actual_s=40 + x, plain_s=40, teaches=True)
-        log.add(walk=5, day=d, minute=m, actual_s=999, plain_s=40, teaches=False)      # an E-stop teaches nothing
-    assert TripLog(tmp_path / "t.db").rebuild(History(s)).extra(5, 120, 800) == pytest.approx(h.extra(5, 120, 800))
 
 
 def test_people_to_seconds_only_grows():
     v = [share_of_speed(d / 20) for d in range(40)]
     assert v == sorted(v, reverse=True) and v[0] == 1 and v[-1] == 0.2
-    assert extra_seconds(0, 8, 2, 80, 0.8) == 0 and extra_seconds(8, 8, 2, 80, 0.8) > 50
+    assert extra_seconds(0, 8, 2, 80, V) == 0 and extra_seconds(8, 8, 2, 80, V) > 50
+
+
+def test_one_freak_delay_does_not_move_the_route_but_a_habit_does():
+    r = router()
+    r.h.learn(C.walk[SOUTH], 70, 655, 240)
+    assert r.start(A, B, 71, 650) == BASE
+    for week in range(1, 9):
+        r.h.learn(C.walk[SOUTH], 70 + 7 * week, 655, 240)
+        r.h.learn(C.walk[SOUTH], 71 + 7 * week, 655, 240)
+    assert r.start(A, B, 71 + 63, 645) != BASE
+    assert r.start(A, B, 71 + 63, 700) == BASE                 # another slot
+    assert r.start(A, B, 74 + 63, 645) == BASE                 # Friday
+
+
+def test_an_old_term_fades():
+    h, w = History(load()), C.walk[SOUTH]
+    for n in range(10):
+        h.learn(w, 70 + n % 4, 900, 100)
+    assert h.extra(w, 73, 900) > 60 and h.extra(w, 73 + 2 * 364, 900) < 5
+
+
+def row(walk, day, minute, extra, speed=None, **over):
+    (x1, y1), (x2, y2) = C.ends(walk)
+    m = C.metres(walk)
+    return dict(dict(x1=x1, y1=y1, x2=x2, y2=y2, metres=m, day=day, minute=minute, actual_s=m / (speed or V) + extra,
+                     stopped_s=0, complete=True, teaches=True), **over)
+
+
+def test_averages_can_be_rebuilt_from_the_log(tmp_path):
+    s, rnd, w = load(), random.Random(3), C.walk[SOUTH]
+    h, log = History(s), TripLog(tmp_path / "t.db")
+    for n in range(28):
+        d, x = 70 + 7 * n, rnd.uniform(0, 90)
+        h.learn(w, d, 655, x)
+        log.add(**row(w, d, 655, x))
+        log.add(**row(w, d, 655, 999, teaches=False))          # an E-stop teaches nothing
+    h.learn(w, 266, 655, 77)
+    log.add(**row(w, 266, 655, 0, complete=False, actual_s=5, stopped_s=77))     # turned back: only the wait counts
+    assert TripLog(tmp_path / "t.db").rebuild(History(s), C).extra(w, 266, 655) == pytest.approx(h.extra(w, 266, 655))
+
+
+@pytest.mark.parametrize("wrong", [1.25, 0.75, 2.2])
+def test_many_trips_on_one_way_do_not_make_an_untried_way_look_quick(wrong):
+    """A path with many trips next to one never tried, and a speed number that is wrong. The poster with that number
+    leaves the shortest walk for good when it is too fast; pooling the pace over all walks does not."""
+    s = load(speed_mps=V * wrong)
+    h, poster = History(s), Poster(C, v_nominal=V * wrong)
+    for n in range(40):
+        for i in BASE:
+            real = C.metres(i) / V
+            h.drove(C.metres(i), real)
+            h.learn(C.walk[i], 70 + n % 4, 655, real - C.metres(i) / h.speed)
+            poster.learn(i, 655, real)
+    assert h.speed == pytest.approx(V)
+    assert Router(C, h, s).start(A, B, 71, 650) == BASE
+    assert (poster.start(A, B, 71, 650) != BASE) == (wrong > 1)
 
 
 # --- deciding ----------------------------------------------------------------------------------------------------
 def blocked_world(walk, along):
-    w = World(C, A, B, 1, events=0)
+    w = World(C, A, B, 1, V, events=0)
     t = w.trips(0, 1)[0]
     t.event = (walk, along, math.inf)
     return w, t
@@ -135,7 +157,7 @@ def blocked_world(walk, along):
 def test_a_block_never_makes_it_shuttle(link, along):
     w, t = blocked_world(C.walk[link], along)
     secs, driven, changes = w.drive(t, make("ours", w, load())[0])
-    assert secs < 1500 and changes <= 3 and max(map(driven.count, driven)) <= 2
+    assert secs < 1200 / V and changes <= 3 and max(map(driven.count, driven)) <= 2
 
 
 def test_the_poster_does_shuttle():
@@ -143,7 +165,7 @@ def test_the_poster_does_shuttle():
     lost = 0
     for link in BASE[1:-1]:
         w, t = blocked_world(C.walk[link], 0.02)
-        lost += w.drive(t, Poster(C, v_nominal=0.8))[0] >= 3600
+        lost += w.drive(t, Poster(C, v_nominal=V))[0] >= 3600
     assert lost > 0
 
 
@@ -158,7 +180,7 @@ def test_a_small_saving_is_not_worth_a_change():
     r = router()
     r.start(A, B, 71, 900)
     detour, _ = C.route(A, B, lambda i, _: None if C.walk[i] == C.walk[MID] else C.metres(i))
-    gap = (sum(map(C.metres, detour)) - sum(map(C.metres, BASE))) / 0.8
+    gap = (sum(map(C.metres, detour)) - sum(map(C.metres, BASE))) / V
     r.seen = {C.walk[MID]: gap + 9}
     assert r.at_junction(A, 71, 900) == BASE
     r.seen = {C.walk[MID]: gap + 11}
@@ -186,7 +208,7 @@ def test_a_crowd_never_makes_it_go_back_and_forth(seed, monkeypatch):
     """Found on the first held-out set: the same walk driven four times, six route changes on one trip."""
     import experiments.run as run
     monkeypatch.setattr(run, "POLICIES", ["ours"])
-    r = run.one(("heldout", "few trips", run.scenarios("heldout")["few trips"], seed))
+    r = run.one(("heldout", "few trips", run.scenarios("heldout")["few trips"], seed, V))
     assert max(r["ours/repeat"]) <= 2 and max(r["ours/changes"]) <= 4
 
 
@@ -198,19 +220,6 @@ def test_a_closed_walk_opens_again_and_outlives_the_trip():
     assert r.stalled(LONG, 30, 600, 71, 903)
     assert LONG not in r.start(A, B, 71, 905)
     assert r.start(A, B, 71, 930) == BASE
-
-
-def test_the_peak_is_found_wherever_it_sits_around_the_class_start():
-    """The judges' case: the first version assumed the crowd comes 10 minutes before to 5 after."""
-    for lo, hi in ((-10, 5), (-5, 10), (0, 15)):
-        s = load()
-        s.starts = {"TR": [660]}
-        h, w = History(s), C.walk[SOUTH]
-        for week in range(10):
-            for off in range(-19, 20, 3):
-                h.learn(w, 7 * week + 1, 660 + off, 100 if lo <= off < hi else 0)
-        inside, outside = h.extra(w, 71, 660 + (lo + hi) / 2), h.extra(w, 71, 660 + (lo - 8 if lo < 0 else hi + 3))
-        assert inside > 50 > 25 > outside
 
 
 def test_blocked_in_front_and_behind_is_a_job_for_a_person():
@@ -240,22 +249,20 @@ def renumbered(tmp_path, move=0.0):
 
 @pytest.mark.parametrize("move", [0.0, 1.5])
 def test_what_it_learned_survives_a_renumbered_map(tmp_path, move):
-    new, s, log = renumbered(tmp_path, move), load(), TripLog()
+    new, log = renumbered(tmp_path, move), TripLog()
     for week in range(8):
         for i in BASE:
-            (x1, y1), (x2, y2) = C.ends(C.walk[i])
-            log.add(walk=C.walk[i], x1=x1, y1=y1, x2=x2, y2=y2, day=7 * week + 1, minute=655, plain_s=C.metres(i) / 0.8,
-                    actual_s=C.metres(i) / 0.8 + (90 if i == SOUTH else 0), teaches=True)
-    h = log.rebuild(History(s), new)
+            log.add(**row(C.walk[i], 7 * week + 1, 655, 90 if i == SOUTH else 0))
+    h = log.rebuild(History(load()), new)
     assert log.lost == 0
     walk = new.walk_at(*C.ends(SOUTH))
-    assert walk is not None and walk not in C.walk.values() and h.extra(walk, 57, 655) > 50
+    assert walk is not None and walk not in C.walk.values() and h.extra(walk, 57, 655) > 40
     assert sum(h.extra(w, 57, 655) > 5 for w in set(new.walk.values())) == 1
 
 
 def test_a_walk_that_is_gone_from_the_map_teaches_nothing():
     log = TripLog()
-    log.add(walk=1, x1=9e3, y1=9e3, x2=9.1e3, y2=9e3, day=1, minute=655, plain_s=100, actual_s=200, teaches=True)
+    log.add(walk=1, x1=9e3, y1=9e3, x2=9.1e3, y2=9e3, day=1, minute=655, metres=100, actual_s=200, complete=True, teaches=True)
     assert not log.rebuild(History(load()), C).sums and log.lost == 1
 
 
@@ -272,6 +279,25 @@ def test_speed_is_read_from_the_robot(tmp_path, monkeypatch):
     assert load().speed_mps == 0.65
 
 
+def test_no_robot_file_means_a_clear_stop_not_a_guess(tmp_path, monkeypatch):
+    monkeypatch.setenv("CART_YAML", str(tmp_path / "nowhere.yaml"))
+    with pytest.raises(SystemExit, match="Clone campus-delivery-robot"):
+        load()
+    (tmp_path / "cart.yaml").write_text("drivetrain: {}\n")
+    monkeypatch.setenv("CART_YAML", str(tmp_path / "cart.yaml"))
+    with pytest.raises(SystemExit, match="service_speed"):
+        load()
+
+
+def test_no_speed_is_written_into_the_code():
+    """One source of truth: the robot's params/cart.yaml."""
+    here = Path(__file__).resolve().parents[1]
+    files = [*here.glob("rerouting/*.py"), *here.glob("ros/*"), *here.glob("config/*"), *here.glob("experiments/*.py")]
+    for f in files:
+        if f.is_file() and f.name != "poster.py":
+            assert not re.search(r"(speed(?!up)\w*|max_vel|v_nominal)\s*[:=]\s*(float\s*=\s*)?[0-9]", f.read_text()), f
+
+
 def test_the_log_as_a_spreadsheet(tmp_path):
     log = TripLog()
     log.add(trip=1, link=5, x1=0.0, y1=0.0, x2=1.0, y2=0.0, day=739000, minute=675.5, predicted_s=40.0, actual_s=61.24, people=3)
@@ -281,18 +307,13 @@ def test_the_log_as_a_spreadsheet(tmp_path):
     assert (r["entry_time"], r["exit_time"], r["time_bin"], r["actual_s"]) == ("11:15:30", "11:16:31", "45", "61.2")
 
 
-def test_friday_has_no_class_change():
-    s = load()
-    assert s.phase(0, 650) is not None and s.phase(4, 650) is None
-
-
 # --- people from SUMO or from a count -------------------------------------------------------------------------------
 def test_people_file_becomes_seconds(tmp_path):
     (x1, y1), (x2, y2) = C.ends(SOUTH)
     f = tmp_path / "p.csv"
     f.write_text("# counted\nweekday,run,minute_from,minute_to,x1,y1,x2,y2,people,free_width_m\n"
                  f"1,1,645,650,{x1},{y1},{x2},{y2},100,2\n1,2,645,650,{x2},{y2},{x1},{y1},0,2\n")
-    p = Counted(C, f)
+    p = Counted(C, f, V)
     busy = p.extra(SOUTH, 1, 647)
     assert busy > 60 and p.extra(C.twin[SOUTH], 1, 647) == busy
     assert p.extra(SOUTH, 1, 651) == p.extra(SOUTH, 2, 647) == p.extra(MID, 1, 647) == 0
@@ -302,7 +323,7 @@ def test_people_file_becomes_seconds(tmp_path):
 def test_people_file_without_a_column_says_so(tmp_path):
     (tmp_path / "p.csv").write_text("weekday,run,minute_from\n1,1,645\n")
     with pytest.raises(ValueError, match="minute_to"):
-        Counted(C, tmp_path / "p.csv")
+        Counted(C, tmp_path / "p.csv", V)
 
 
 def test_sumo_output_is_counted_on_the_right_walk(tmp_path):

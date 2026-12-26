@@ -15,9 +15,14 @@ class Router:
         self.plan, self.goal, self.seen, self.switches, self.driven, self.backs = [], None, {}, 0, set(), 0
         self.closed = {}                                    # walk -> (day, minute) it opens again; outlives a trip
 
+    @property
+    def speed(self):
+        """The pace the cart really keeps, once it has driven enough; the robot's service speed before that."""
+        return self.h.speed if self.s.use_history and self.h else self.s.speed_mps
+
     # --- cost ------------------------------------------------------------------------------------------------
     def plain(self, link):
-        return self.c.metres(link) / self.s.speed_mps
+        return self.c.metres(link) / self.speed
 
     def extra(self, link, day, minute):
         """Learned delay, or what the cart saw on this trip if that is worse. Never the sum of the two."""
@@ -70,11 +75,11 @@ class Router:
         if (day, minute) < self.closed.get(walk, (0, 0)):
             return None                                     # already turned back here once: a person's job now
         rest = self.plan[1:]
-        back = metres_in / self.s.speed_mps + self.s.uturn_s
+        back = metres_in / self.speed + self.s.uturn_s
         cost = self.cost(day, minute)
         go = lambda i, w: None if self.c.walk[i] == walk else cost(i, w + back)
         way, t = self.c.route(self.c.links[link][0], self.goal, go)
-        ahead = (self.c.metres(link) - metres_in) / self.s.speed_mps + self.c.cost_of(rest, cost)
+        ahead = (self.c.metres(link) - metres_in) / self.speed + self.c.cost_of(rest, cost)
         if way is None:
             return None                                     # no way round: wait, and tell the person beside the cart
         if waited_s < min(back + t - ahead, self.s.max_wait_s):

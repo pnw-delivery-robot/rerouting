@@ -55,3 +55,23 @@ trip may teach up to 240 s instead of 120. The lines stay. One case is added, wr
 
 15. Crowd sizes that have nothing to do with the class counts: saves time and beats "live only", 95 % interval above zero.
     (The learner is never told the class counts, but the pretend crowd follows them, so this checks that it does not matter.)
+
+Round 3 result (`results/round3/`): dev 41 of 46, final 39 of 42. But **the poster with nothing changed except its speed
+saved more than our version in 10 of the 12 crowd cases of the final set.** Its 15-minute clock slots fit PNW exactly:
+classes end 15 minutes before the next ones start, so a class change fills one slot. Our own averages (minutes around a
+class start, size of the change, fading over 4 weeks) needed more trips to learn the same thing.
+
+## Round 4, 26 Dec 2026: back to the poster's averages
+
+Chosen on dev cases only, by comparing eight ways of averaging: the poster's 15-minute slots, k = 5, on extra seconds
+instead of whole durations; Monday to Thursday together, Friday and the weekend apart; a half-life of one semester.
+The class timetable, the phases and the size of each change are gone from the code. Kept from ours: the route change
+rules, blocked walks, and one pace measured over all walks.
+
+The cart's speed is now 0.55 m/s (it was 0.80), read from the robot's `params/cart.yaml`. Dev runs at both; `final` at the
+robot's speed, on new seeds (9900 and up), once. "Wrong class times" and "no class times" are gone: nothing reads them.
+
+Lines 1 to 9, 11 and 12 to 15 stay, and line 10 for the freak delay. Added before running:
+
+16. The robot's speed number is 25 % too fast or too slow, no crowds: loses at most 1 s a trip.
+17. It is 25 % too fast and the crowds are heavy: line 3 and line 4 still hold.

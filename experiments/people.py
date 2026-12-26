@@ -9,7 +9,8 @@ COLUMNS = ("weekday", "run", "minute_from", "minute_to", "x1", "y1", "x2", "y2",
 
 class Counted:
     """Answers one question for the harness: how many extra seconds does this walk cost on this day, at this minute?"""
-    def __init__(self, campus, path):
+    def __init__(self, campus, path, speed):
+        self.speed = speed
         self.c, self.rows, self.unmatched = campus, defaultdict(list), 0
         self.runs = defaultdict(set)
         found = {}
@@ -39,8 +40,5 @@ class Counted:
         for m0, m1, people, width in self.rows.get((day % 7, run, self.c.walk[link]), ()):
             if m0 <= minute < m1:
                 metres = self.c.metres(link)
-                return metres / SPEED * (1 / share_of_speed(people / max(metres * width, 1.0)) - 1)
+                return metres / self.speed * (1 / share_of_speed(people / max(metres * width, 1.0)) - 1)
         return 0.0
-
-
-SPEED = 0.80

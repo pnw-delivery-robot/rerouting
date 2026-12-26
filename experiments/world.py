@@ -1,4 +1,4 @@
-"""A pretend campus day on the REAL walkway graph. When classes change is real (config/class_times.yaml). How many
+"""A pretend campus day on the REAL walkway graph. When classes change is real (class_times.yaml here). How many
 people walk where, and how much they slow the cart, is invented: nobody has measured PNW.
 All policies meet exactly the same crowds, events and noise (common random numbers)."""
 import math
@@ -8,11 +8,10 @@ from pathlib import Path
 
 import yaml
 
-SPEED = 0.80
 SEES_M = 8.0
 GIVE_UP = 3600.0
-GROUP = {0: "MW", 2: "MW", 1: "TR", 3: "TR", 4: "F"}
-_times = yaml.safe_load((Path(__file__).resolve().parents[1] / "config/class_times.yaml").read_text())
+GROUP = {0: "MW", 2: "MW", 1: "TR", 3: "TR"}
+_times = yaml.safe_load((Path(__file__).resolve().parent / "class_times.yaml").read_text())
 PNW = {g: [int(t[:2]) * 60 + int(t[3:]) for t in ts] for g, ts in _times["starts"].items()}
 SIZE = {(g, m): n / max(map(max, _times["sections"].values()))              # 1 = the busiest class change of the week
         for g, ns in _times["sections"].items() for m, n in zip(PNW[g], ns)}
@@ -28,12 +27,13 @@ class Trip:
 
 
 class World:
-    def __init__(self, campus, start, goal, seed, crowd=(), slow_to=1.0, bell=None, events=0.05, blocks=None,
+    def __init__(self, campus, start, goal, seed, speed, crowd=(), slow_to=1.0, bell=None, events=0.05, blocks=None,
                  pulse=(-15, 0), stops_after=None, people=None, own_sizes=False):
         """crowd: walks that fill up at class change. slow_to: the cart's speed there, as a share of normal, at the
         busiest change. pulse: from when to when around a class start (PNW's classes end 15 minutes before the next
         ones start). own_sizes: how big each class change is has nothing to do with the class counts. people: counts from a file (sumo/), used instead of all that."""
         self.c, self.start, self.goal, self.seed = campus, start, goal, seed
+        self.speed = speed                                  # what the pretend cart really drives, crowds aside
         self.crowd, self.slow_to, self.bell = set(crowd), slow_to, bell or PNW
         self.events, self.blocks, self.pulse, self.stops_after = events, blocks, pulse, stops_after
         self.people = people
@@ -71,7 +71,7 @@ class World:
             if s + self.pulse[0] <= minute < s + self.pulse[1]:
                 size = random.Random(f"{self.seed}/pulse/{day}/{s}").lognormvariate(-0.06, 0.35)
                 size *= self.size.get((GROUP[day % 7], s), 0.7)
-                return self.c.metres(link) / SPEED * (1 / self.slow_to - 1) * size
+                return self.c.metres(link) / self.speed * (1 / self.slow_to - 1) * size
         return 0.0
 
     def hindsight(self, trip):
@@ -81,7 +81,7 @@ class World:
             x = self.crowd_extra(link, trip.day, trip.minute + wait / 60)
             if ev and self.c.walk[link] == ev[0]:
                 x += max(0.0, ev[2] - wait)
-            return None if math.isinf(x) else self.c.metres(link) / SPEED + x
+            return None if math.isinf(x) else self.c.metres(link) / self.speed + x
         return self.c.route(self.start, self.goal, cost)[1]
 
     def drive(self, trip, policy, learn=None, leave_later=0.0):
@@ -106,7 +106,7 @@ class World:
             changes += plan != before
             first = False
             link = plan[0]
-            plain = c.metres(link) / SPEED
+            plain = c.metres(link) / self.speed
             actual = plain * r.gauss(1, 0.04) + self.crowd_extra(link, day, m0 + t / 60)
             waited, turned = 0.0, None
             if ev and c.walk[link] == ev[0]:

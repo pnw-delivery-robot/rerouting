@@ -1,17 +1,18 @@
 """One command, fixed seeds, every policy on the same trips:   python -m experiments.run [dev|final] [--seeds N]
+    python -m experiments.run dev --speed 0.8                another cart speed than the robot's own, to see if it matters
     python -m experiments.run people --file crowd.csv        counted or SUMO people instead of the invented crowd
 Writes results/<set>.json and .csv and prints the pass lines (written down before the first run: PASS_LINES.md)."""
 import argparse
 import csv
 import json
 import math
-import os
 import random
 import statistics as st
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from experiments.world import GIVE_UP, OTHER, PNW, World
+from experiments.world import GIVE_UP, GROUP, OTHER, PNW, World
+from rerouting import robot
 from rerouting.campus import Campus
 from rerouting.history import History
 from rerouting.poster import Poster
@@ -20,7 +21,7 @@ from rerouting.settings import load
 from experiments.people import Counted
 
 ROOT = Path(__file__).resolve().parents[1]
-GRAPH = Path(os.environ.get("CAMPUS_GRAPH", ROOT / "data/pnw_hammond.geojson"))      # swap the map here
+GRAPH = robot.graph()
 MAIN = tuple(Campus(GRAPH).place[n] for n in ("SULB", "Calumet Hall"))    # by name: the map gets renumbered
 
 
@@ -45,18 +46,14 @@ class Fixed(Router):
 
 
 class Rule:
-    """A person wrote down: these walks are slow at class change, by about this much."""
+    """A person wrote down: these walks are slow in the 15 minutes before a class starts, by about this much."""
     def __init__(self, world, s):
-        self.w, self.s = world, s
+        self.w, self.s, self.speed = world, s, s.speed_mps
 
     def extra(self, walk, day, minute):
-        if walk not in self.w.crowd or not self.s.class_change(day % 7, minute):
+        if walk not in self.w.crowd or not any(s - 15 <= minute < s for s in PNW.get(GROUP.get(day % 7), ())):
             return 0.0
-        return self.w.c.metres(walk) / s_speed(self.s) * (1 / self.w.slow_to - 1)
-
-
-def s_speed(s):
-    return s.speed_mps
+        return self.w.c.metres(walk) / self.speed * (1 / self.w.slow_to - 1)
 
 
 def make(name, world, settings):
@@ -65,27 +62,27 @@ def make(name, world, settings):
     if name == "fixed":
         return Fixed(c, settings), None
     if name == "live":
-        s = load(use_history=False)
-        return Router(c, None, s), None
+        return Router(c, None, load(use_history=False, speed_mps=settings.speed_mps)), None
     if name == "rule":
         return Router(c, Rule(world, settings), settings), None
     if name == "poster":
         p = Poster(c)
         return p, lambda link, day, minute, actual, seen: p.learn(link, minute, actual)
-    if name == "poster_0.8":                                  # the poster with only its speed corrected
-        p = Poster(c, v_nominal=0.8)
+    if name == "poster+speed":                                # the poster with only its speed corrected
+        p = Poster(c, v_nominal=settings.speed_mps)
         return p, lambda link, day, minute, actual, seen: p.learn(link, minute, actual)
     h = History(settings)
 
     def learn(link, day, minute, actual, seen):
-        h.learn(c.walk[link], day, minute, actual - c.metres(link) / settings.speed_mps)
+        h.drove(c.metres(link), actual)
+        h.learn(c.walk[link], day, minute, actual - c.metres(link) / h.speed)
         for i, x in seen.items():                             # crowds it saw but did not enter still teach
             if c.walk[i] != c.walk[link]:
                 h.learn(c.walk[i], day, minute, x, 0.5)
     return Router(c, h, settings), learn
 
 
-POLICIES = ["fixed", "live", "poster", "poster_0.8", "ours", "rule"]
+POLICIES = ["fixed", "live", "poster", "poster+speed", "ours", "rule"]
 
 
 # --- places --------------------------------------------------------------------------------------------------
@@ -150,8 +147,9 @@ def scenarios(which, people=None):
         "few trips": dict(base, crowd=south, slow_to=0.4, history=0, score=30),
         "1500 trips": dict(base, crowd=south, slow_to=0.4, history=1500),
         "new semester": dict(base, crowd=south, slow_to=0.4, score=50, new_term=True),
-        "wrong timetable": dict(base, crowd=south, slow_to=0.4, score=100, wrong_times=True),
-        "no timetable": dict(base, crowd=south, slow_to=0.4, no_times=True),
+        "speed set 25 % too fast": dict(base, nominal=1.25),   # added in round 4: averaging does not fix a wrong speed
+        "speed set 25 % too slow": dict(base, nominal=0.75),
+        "speed set 25 % too fast, heavy": dict(base, crowd=south, slow_to=0.4, nominal=1.25),
         # added after the judges: the crowd's timing no longer matches anything the code assumes
         "crowd starts late": dict(base, crowd=south, slow_to=0.4, pulse=(-10, 5)),
         "crowd after class starts": dict(base, crowd=south, slow_to=0.4, pulse=(0, 15)),
@@ -171,7 +169,7 @@ def scenarios(which, people=None):
 
 # --- one seed of one scenario ----------------------------------------------------------------------------------
 def one(job):
-    which, name, sc, seed = job
+    which, name, sc, seed, speed = job
     campus = Campus(GRAPH)
     rnd = random.Random(f"{which}/{name}/{seed}")
     a, b = sc["place"]
@@ -201,11 +199,11 @@ def one(job):
         blocks = [w for w in blocks if c.route(a, b, lambda i, _: None if c.walk[i] == w else c.metres(i))[0]]
         if not blocks:
             return None
-    people = Counted(c, sc["people"]) if sc.get("people") else None
+    people = Counted(c, sc["people"], speed) if sc.get("people") else None
     kw = dict(crowd=crowd, slow_to=sc["slow_to"], events=sc.get("events", 0.05), blocks=blocks,
               pulse=sc.get("pulse", (-15, 0)), people=people,
               own_sizes=sc.get("own_sizes", False))
-    w = World(c, a, b, f"{which}/{seed}", bell=OTHER if sc.get("new_term") else PNW, **kw)
+    w = World(c, a, b, f"{which}/{seed}", speed, bell=OTHER if sc.get("new_term") else PNW, **kw)
     rate = sc.get("per_day", 5)
     past = w.trips(0, sc["history"], rate)
     if sc.get("stops"):
@@ -221,31 +219,20 @@ def one(job):
     later = w.trips(sc["history"], sc["score"], rate)
     w2 = w
     if sc.get("new_term"):
-        w2 = World(c, a, b, f"{which}/{seed}", bell=PNW, **kw)
+        w2 = World(c, a, b, f"{which}/{seed}", speed, bell=PNW, **kw)
     out = {"best": [min(w2.hindsight(t), GIVE_UP) for t in later]}
     for p in POLICIES:
-        settings = load()                                     # config/class_times.yaml: the real times
-        if sc.get("wrong_times"):
-            settings.starts = OTHER                           # the hand-written rule gets the same wrong timetable
-        if sc.get("no_times"):
-            settings.starts = {}
-        if sc.get("new_term"):
-            settings.starts = OTHER                           # last term's times, until the trips that count start
+        settings = load(speed_mps=speed * sc.get("nominal", 1))
         policy, learn = make(p, w2 if p == "rule" else w, settings)
         if learn:
             for t in past:
                 w.drive(t, policy, learn)
-        if sc.get("new_term"):
-            if hasattr(policy, "s"):                          # the team swaps the timetable file at the new term
-                policy.s.starts = PNW
-                if getattr(policy, "h", None) is not None:
-                    policy.h.s.starts = PNW
         rows = [w2.drive(t, policy, learn) for t in later]
         out[p] = [round(r[0], 1) for r in rows]
         out[p + "/changes"] = [r[2] for r in rows]
         out[p + "/repeat"] = [max(_count(r[1])) for r in rows]
     out["hit"] = [any(w2.crowd_extra(i, t.day, t.minute + k) > 5 for i in route for k in (0, 3, 6)) for t in later]
-    out["plain"] = sum(map(c.metres, route)) / 0.8
+    out["plain"] = sum(map(c.metres, route)) / speed
     return out
 
 
@@ -275,13 +262,13 @@ def judge(name, runs, who="ours"):
     m, lo, hi = saved(runs, who, "fixed")
     v, vlo, vhi = saved(runs, who, "live")
     say = f"{m:+.1f} s a trip against fixed ({lo:+.1f} to {hi:+.1f})"
-    limit = {"no crowds": 1, "mild crowds": 2, "few trips": 2, "new semester": 5, "wrong timetable": 3,
+    limit = {"no crowds": 1, "mild crowds": 2, "few trips": 2, "new semester": 5, "speed set 25 % too fast": 1, "speed set 25 % too slow": 1,
              "crowd on the way round too": 3, "crowd disappears": 5,
              "two trips a week": 3, "one freak delay": 3, "one freak delay, cheap way round": 3}.get(name)
     out = []
     if limit is not None:
         out.append((f"loses at most {limit} s a trip", m >= -limit, say))
-    if name.startswith("heavy") or name in ("1500 trips", "no timetable", "crowd starts late", "crowd after class starts",
+    if name.startswith("heavy") or name in ("1500 trips", "speed set 25 % too fast, heavy", "crowd starts late", "crowd after class starts",
                                              "crowd sizes of their own"):
         out.append(("saves time", lo > 0, say))
         out.append(("history beats live-only", vlo > 0, f"{v:+.1f} s a trip against live-only ({vlo:+.1f} to {vhi:+.1f})"))
@@ -308,9 +295,12 @@ def main():
     ap.add_argument("--file", help="people on the walks: see sumo/README.md")
     ap.add_argument("--seeds", type=int, default=20)
     ap.add_argument("--only")
+    ap.add_argument("--speed", type=float, help="m/s; default: the robot's own")
     a = ap.parse_args()
-    first = {"dev": 100, "heldout": 9000, "final": 9700, "people": 100}[a.which]
-    todo = [(a.which, n, sc, first + k) for n, sc in scenarios(a.which, a.file).items() if not a.only or a.only in n
+    speed, name_ = a.speed or robot.service_speed(), a.which + (f"_{a.speed}" if a.speed else "")
+    print(f"SIMULATION ONLY. Map {Campus(GRAPH).version}, cart speed {speed} m/s, set: {name_}")
+    first = {"dev": 100, "heldout": 9000, "final": 9900, "people": 100}[a.which]
+    todo = [(a.which, n, sc, first + k, speed) for n, sc in scenarios(a.which, a.file).items() if not a.only or a.only in n
             for k in range(a.seeds)]
     with ProcessPoolExecutor() as ex:
         done = list(ex.map(one, todo))
@@ -330,7 +320,7 @@ def main():
         print(f"\n== {name}: fixed route {table[name]['fixed_mean']} s a trip, {len(runs)} seeds, "
               f"{table[name]['hit_share']:.0%} of trips meet a crowd")
         for p, (m, lo, hi) in row.items():
-            print(f"   {p:11s} saves {m:+7.1f} s  ({lo:+.1f} to {hi:+.1f})   never arrived: {table[name]['never_arrived'].get(p, 0)}")
+            print(f"   {p:12s} saves {m:+7.1f} s  ({lo:+.1f} to {hi:+.1f})   never arrived: {table[name]['never_arrived'].get(p, 0)}")
         if hit:
             print(f"   on the trips that meet the crowd, ours saves {st.mean(hit):+.1f} s")
         for line, ok, what in judge(name, runs):
@@ -341,8 +331,8 @@ def main():
             table[name].setdefault("poster_checks", []).append([line, bool(ok), what])
     (ROOT / "results").mkdir(exist_ok=True)
     if not a.only:
-        (ROOT / f"results/{a.which}.json").write_text(json.dumps(table, indent=1))
-        with open(ROOT / f"results/{a.which}.csv", "w", newline="") as f:
+        (ROOT / f"results/{name_}.json").write_text(json.dumps(table, indent=1))
+        with open(ROOT / f"results/{name_}.csv", "w", newline="") as f:
             out = csv.writer(f)
             out.writerow(["case", "way of choosing", "saved_s", "low", "high", "never_arrived", "fixed_route_s"])
             for n, r in table.items():
