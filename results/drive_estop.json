@@ -1,7 +1,7 @@
 {
  "case": "estop",
  "end": "arrived",
- "seconds": 620,
+ "seconds": 619,
  "metres": 324,
  "changes": 0,
  "shortest": true,
@@ -24,6 +24,10 @@
     502,
     285
    ]
+  ],
+  [
+   "said",
+   "arrived"
   ]
  ],
  "log": [
@@ -33,7 +37,7 @@
    44.0,
    74.0,
    30.0,
-   213,
+   63,
    "estop",
    1
   ],

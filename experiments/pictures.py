@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt                                # noqa: E402
 from experiments.run import GRAPH, MAIN, ROOT, main_route, part  # noqa: E402
 from rerouting.campus import Campus                            # noqa: E402
 
-BLUE, ORANGE, GREEN, INK, GREY, LINE = "#257de0", "#f47230", "#00b894", "#191919", "#666666", "#c2c2c2"
+BLUE, ORANGE, GREEN, YELLOW, INK, GREY, LINE = "#257de0", "#f47230", "#00b894", "#f2a600", "#191919", "#666666", "#c2c2c2"
 plt.rcParams.update({"font.size": 11, "text.color": INK, "axes.labelcolor": GREY, "xtick.color": GREY, "ytick.color": INK,
                      "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False,
                      "axes.edgecolor": LINE})
@@ -47,25 +47,29 @@ def savings():
     d = json.loads((ROOT / "results/final.json").read_text())
     cases = [n for n in d if n not in ("blocked path", "no way round") and not n.startswith("one freak")]
     cases.sort(key=lambda n: d[n]["saved_vs_fixed"]["ours"][0])
-    fig, ax = plt.subplots(figsize=(8, 6.4))
+    fig, ax = plt.subplots(figsize=(8, 8))
     ax.axvline(0, color=INK, lw=1)
     ax.grid(axis="x", color="#e7e7e7", lw=0.8)
     ax.set_axisbelow(True)
     for y, n in enumerate(cases):
         s = d[n]["saved_vs_fixed"]
-        for key, color, off, mark in (("best", GREEN, 0.0, "D"), ("poster+speed", ORANGE, 0.17, "s"), ("ours", BLUE, -0.17, "o")):
+        for key, color, off, mark in (("best", GREEN, 0.27, "D"), ("poster+speed", ORANGE, 0.09, "s"),
+                                      ("live", YELLOW, -0.09, "^"), ("ours", BLUE, -0.27, "o")):
             v, lo, hi = s[key]
             if key == "ours":
                 ax.plot([lo, hi], [y + off] * 2, color=color, lw=2, zorder=2)
             ax.plot(v, y + off, mark, color=color, ms=8, mec="white", mew=1, zorder=3)
-    ax.set_yticks(range(len(cases)), cases)
+    names = {"heavy, south half": "heavy crowd", "heavy, north half": "heavy crowd, other places"}     # places are random here
+    ax.set_yticks(range(len(cases)), [names.get(n, n) for n in cases])
     ax.tick_params(length=0)
     ax.set_xlabel("seconds saved per trip, against always taking the shortest walk (a trip is 11 to 14 minutes)")
-    for color, mark, name in ((BLUE, "o", "this code, with its 95 % range"), (ORANGE, "s", "poster, at the cart's real speed"),
+    for color, mark, name in ((BLUE, "o", "this code, with its 95 % range"), (YELLOW, "^", "looking ahead only, no memory"),
+                              (ORANGE, "s", "poster, at the cart's real speed"),
                               (GREEN, "D", "best possible, knowing every crowd in advance")):
         ax.plot([], [], mark, color=color, ms=8, label=name)
     ax.legend(loc="lower left", bbox_to_anchor=(-0.02, 1.0), frameon=False, ncols=1)
-    fig.text(0.01, -0.02, "Simulation only, invented crowds, places the code was never tuned on (results/final.csv).", size=8, color=GREY)
+    fig.text(0.01, -0.02, "Simulation only, invented crowds, other places than the code was tuned on. Not shown: the poster as printed\n"
+             "(about 20 s lost), blocked walks, freak delays. All numbers: results/final.csv.", size=8, color=GREY)
     fig.savefig(ROOT / "docs/savings.png", dpi=150, bbox_inches="tight", facecolor="white")
 
 

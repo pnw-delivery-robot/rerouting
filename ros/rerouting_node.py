@@ -16,7 +16,6 @@ import json
 import math
 import sqlite3
 import sys
-import time
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -46,7 +45,6 @@ class ReroutingNode(Node):
     STILL_M = 0.5                                           # moved less than this in STILL_S: standing still
     STILL_S = 5.0
     DOOR_M = 3.0                                            # the server's radius_to_achieve_node: still at the start
-    QUIET_S = 10.0                                          # real seconds without a word from the server during a trip
     UNEXPLAINED_S = 60.0                                    # a longer stop that nothing explains teaches nothing
     OFF_M = 8.0                                             # further than this from its walk: something is wrong
 
@@ -66,7 +64,7 @@ class ReroutingNode(Node):
         self.reroute = self.create_client(Trigger, "/route_server/ReroutingService/reroute")
         self.create_subscription(String, "/perception/path_ahead", self.on_ahead, 5)
         self.ahead, self.link, self.trip, self.done, self.events = {}, None, 0, None, []
-        self.heard = 0.0                                    # when the server last spoke, in real seconds
+        self.server = None                                  # which Route Server took the trip
         self.turning_back, self.steer, self.ahead_at, self.speedup = False, steer, -1e9, speedup
         self.status = self.create_publisher(String, "/rerouting/status", 10)
         self.create_subscription(String, "/rerouting/go", self.on_go, 5)
@@ -76,7 +74,7 @@ class ReroutingNode(Node):
 
     def on_go(self, msg):
         m = _json(msg.data)
-        a, b = (self.c.place.get(x, x) if isinstance(x, (int, str)) else None for x in (m.get("start"), m.get("goal")))
+        a, b = (self.c.place.get(x, x) if type(x) in (int, str) else None for x in (m.get("start"), m.get("goal")))
         if a != b and {a, b} <= set(self.c.nodes):
             self.go(a, b)
         else:
@@ -88,6 +86,11 @@ class ReroutingNode(Node):
             self.events.append(("said", text))
             self.status.publish(String(data=text))
             self.get_logger().info(text)
+
+    def _which_server(self):
+        """The server speaks only when the cart changes edge, minutes apart, so silence says nothing. Its address does."""
+        topic = "/compute_and_track_route/_action/feedback"
+        return {bytes(p.endpoint_gid) for p in self.get_publishers_info_by_topic(topic)}
 
     def _wall_now(self):
         """(whole days since a Monday, minute of the day, seconds)"""
@@ -110,7 +113,6 @@ class ReroutingNode(Node):
             self.say("CALL ATTENDANT: no way to the goal")
             return
         self.events.append(("plan", list(plan)))
-        self.heard = time.monotonic()
         self.push(plan, day, minute, clear=True).add_done_callback(lambda _, n=self.trip: self._send(n, start, goal))
 
     def _send(self, trip, start, goal):
@@ -126,6 +128,7 @@ class ReroutingNode(Node):
             self.done = "refused"
             self.say("CALL ATTENDANT: the Route Server refused the trip. Does it know where the cart is?")
             return
+        self.server = self._which_server()
         f.result().get_result_async().add_done_callback(lambda r: self._finished(r, trip))
 
     def _finished(self, f, trip):
@@ -173,7 +176,7 @@ class ReroutingNode(Node):
 
     # --- while driving --------------------------------------------------------------------------------------------
     def on_feedback(self, msg):
-        fb, self.heard = msg.feedback, time.monotonic()
+        fb = msg.feedback
         link = self.link_of.get(fb.current_edge_id)
         if link is None or link == self.link:
             return
@@ -246,9 +249,9 @@ class ReroutingNode(Node):
         if self.trip and not self.done and not self.adjust.service_is_ready():
             self.done = "server gone"
             self.say("CALL ATTENDANT: the Route Server is gone, stop the cart")
-        if self.trip and not self.done and self.heard and time.monotonic() - self.heard > self.QUIET_S:
-            self.done = "server quiet"
-            self.say("CALL ATTENDANT: the Route Server says nothing any more. Stop the cart and send the trip again")
+        elif self.trip and not self.done and self.server and self._which_server() != self.server:
+            self.done = "server gone"                       # a new one has started and knows nothing of this trip
+            self.say("CALL ATTENDANT: the Route Server started again and lost the trip. Stop the cart and send it again")
         if self.link is None or self.done:
             return
         day, minute, t = self.now()

@@ -2,7 +2,7 @@
  "case": "two_blocks",
  "end": null,
  "seconds": 1000,
- "metres": 101,
+ "metres": 102,
  "changes": 1,
  "shortest": true,
  "events": [
@@ -67,7 +67,7 @@
    266.0,
    121.0,
    180,
-   "blocked",
+   "unexplained stop",
    0
   ]
  ]

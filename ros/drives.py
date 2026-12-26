@@ -1,4 +1,4 @@
-"""All twelve pretend drives on the real Route Server, and what each one must do.   python ros/drives.py"""
+"""All thirteen pretend drives on the real Route Server, and what each one must do.   python ros/drives.py"""
 import json
 import subprocess
 import sys
@@ -20,7 +20,9 @@ CASES = {                                                      # case -> (what m
     "position_lost": ("says so, does not turn back", lambda o: has(o, "position lost") and not has(o, "going round")),
     "beside_the_line": ("1.3 m beside the line is still on the route", lambda o: o["end"] == "arrived"),
     "new_goal": ("a new trip replaces the old one", lambda o: o["end"] == "arrived"),
-    "server_dies": ("says so and stops", lambda o: o["end"] in ("server gone", "server quiet")),
+    "server_restarts": ("a restarted server has lost the trip: says so and stops",
+                        lambda o: o["end"] == "server gone" and has(o, "started again")),
+    "server_dies": ("says so and stops", lambda o: o["end"] == "server gone"),
 }
 
 

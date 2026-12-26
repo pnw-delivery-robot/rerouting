@@ -12,7 +12,7 @@
   ],
   [
    "said",
-   "log only: would have taken [574, 338, 532, 530, 514, 512, 510, 508, 285]"
+   "log only: would have gone another way, 416 m instead of 326 m, to save about 58 s"
   ],
   [
    "plan",
@@ -31,15 +31,15 @@
   ],
   [
    "said",
-   "log only: would have changed to [574, 338, 532, 530, 514, 512, 510, 508, 285]"
+   "log only: would have gone another way, 392 m instead of 302 m, to save about 58 s"
   ],
   [
    "said",
-   "log only: would have changed to [338, 532, 530, 514, 512, 510, 508, 285]"
+   "log only: would have gone another way, 312 m instead of 222 m, to save about 58 s"
   ],
   [
    "said",
-   "log only: would have changed to [532, 530, 514, 512, 510, 508, 285]"
+   "arrived"
   ]
  ],
  "log": [
@@ -69,7 +69,7 @@
    10.0,
    10.0,
    0.0,
-   90,
+   0,
    null,
    1
   ],
@@ -97,7 +97,7 @@
    330,
    23.0,
    86.0,
-   106.0,
+   107.0,
    0.0,
    0,
    null,
@@ -107,7 +107,7 @@
    540,
    13.0,
    47.0,
-   59.0,
+   58.0,
    0.0,
    0,
    null,

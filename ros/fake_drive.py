@@ -129,8 +129,10 @@ def drive(case):
     cfg = server_params(tmp / "campus.geojson", settings.speed_mps)
     (tmp / "p.yaml").write_text(yaml.safe_dump(cfg))
     exe = subprocess.check_output(["ros2", "pkg", "prefix", "nav2_route"], text=True, stderr=subprocess.DEVNULL).strip()
-    server = subprocess.Popen([f"{exe}/lib/nav2_route/route_server", "--ros-args", "--params-file", str(tmp / "p.yaml")],
-                              stdout=open(tmp / "server.log", "w"), stderr=subprocess.STDOUT)
+    launch_server = lambda: subprocess.Popen(
+        [f"{exe}/lib/nav2_route/route_server", "--ros-args", "--params-file", str(tmp / "p.yaml")],
+        stdout=open(tmp / "server.log", "w"), stderr=subprocess.STDOUT)
+    server, killed = launch_server(), False
     sees = None
     if case == "crowd_ahead":                                  # a packed second walk, seen from its start: people the cart can count
         sees = lambda xy, yaw: 14 if near_line(xy, node.c.links[first][3]) and math.dist(xy, node.c.links[long][3][0]) < 8 else 0
@@ -141,13 +143,16 @@ def drive(case):
     ex.add_node(cart)
     try:
         cs = node.create_client(ChangeState, "/route_server/change_state")
-        cs.wait_for_service(20)
-        for step in (1, 3):
-            q = ChangeState.Request()
-            q.transition.id = step
-            f = cs.call_async(q)
-            ex.spin_until_future_complete(f, 15)
-            assert f.result().success, (tmp / "server.log").read_text()[-800:]
+
+        def switch_on():                                       # what a lifecycle manager does
+            cs.wait_for_service(20)
+            for step in (1, 3):
+                q = ChangeState.Request()
+                q.transition.id = step
+                f = cs.call_async(q)
+                ex.spin_until_future_complete(f, 15)
+                assert f.result().success, (tmp / "server.log").read_text()[-800:]
+        switch_on()
         node.track.wait_for_server(10)
         cart.xy = node.c.nodes[start]
         until = time.time() + 1.5                              # the server refuses a trip until it can see the cart's position
@@ -163,8 +168,15 @@ def drive(case):
             if not again and clock() - began > 60:             # a new trip while the first one runs
                 node.go(node.c.end(route[2]), goal)
                 again = True
-            if case == "server_dies" and clock() - began > 60 and server.poll() is None:
+            if case in ("server_dies", "server_restarts") and clock() - began > 60 and not killed:
                 server.kill()
+                killed = True
+                if case == "server_restarts":
+                    server.wait(5)
+                    time.sleep(1)
+                    server = launch_server()
+                    time.sleep(2)
+                    switch_on()
         rows = node.log.db.execute("SELECT link, round(metres), round(predicted_s), round(actual_s), round(stopped_s), turned_deg, cause, complete FROM stretch").fetchall()
         if node.done == "failed":
             print((tmp / "server.log").read_text()[-1500:], file=sys.stderr)

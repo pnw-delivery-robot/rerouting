@@ -1,6 +1,6 @@
 #!/bin/sh
 # Everything, fixed seeds, one command. The last three steps need ROS 2 Jazzy with nav2_route; without it they are skipped.
-#   ./check.sh          tests, dev cases, real Route Server checks, twelve pretend drives (about 25 minutes on 4 cores)
+#   ./check.sh          tests, dev cases, real Route Server checks, thirteen pretend drives (about 25 minutes on 4 cores)
 #   ./check.sh quick    only the tests (seconds)
 #   ./check.sh final    the unseen set too. Do not tune on it.
 cd "$(dirname "$0")" || exit 1
