@@ -7,7 +7,7 @@ route_server:
     # Seconds plus seconds. TimeScorer is plain driving time at the cart's speed; DynamicEdgesScorer adds the learned
     # delay. If the rerouting node dies the server still gives the shortest walk.
     edge_cost_functions: ["TimeScorer", "DynamicEdgesScorer"]
-    TimeScorer: {plugin: "nav2_route::TimeScorer", max_vel: 0.80}      # drivetrain.service_speed; default is 0.5
+    TimeScorer: {plugin: "nav2_route::TimeScorer"}         # max_vel: filled in at start with the robot's speed
     DynamicEdgesScorer: {plugin: "nav2_route::DynamicEdgesScorer"}
     # No TimeMarker here: it stores only the LAST time per edge, and TimeScorer would then use it on top of ours.
     operations: ["ReroutingService"]

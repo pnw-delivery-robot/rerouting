@@ -10,5 +10,5 @@ switch_s: 10             # poster's tau: predicted saving needed before changing
 uturn_s: 10              # time to turn round on the walk
 backtrack_s: 120         # poster's penalty: the extra saving asked for a SECOND turn back on one trip
 max_switches: 3          # history-driven route changes per trip; a stall may still go round
-max_wait_s: 60           # a block longer than this is treated as closed. Shorter gives up on short stops, longer wastes time
+max_wait_s: 120          # a block longer than this is treated as closed. 60 gave up on short stops and cost 0.9 s a trip
 closed_minutes: 20       # a walk the cart found blocked stays closed this long

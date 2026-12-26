@@ -75,3 +75,7 @@ Lines 1 to 9, 11 and 12 to 15 stay, and line 10 for the freak delay. Added befor
 
 16. The robot's speed number is 25 % too fast or too slow, no crowds: loses at most 1 s a trip.
 17. It is 25 % too fast and the crowds are heavy: line 3 and line 4 still hold.
+
+First dev run of round 4 at 0.55 m/s: 43 of 48. One number was then changed on dev cases, before `final`: the longest wait
+at a block, 60 to 120 s. At 0.55 m/s going round takes longer (164 s more on the main route), so leaving after 60 s gave up
+on stops that would have cleared. It costs 22 s on a truly blocked walk and gives back 0.9 s on every ordinary trip.
