@@ -1,0 +1,16 @@
+# Every number the rerouting uses. Read by rerouting/settings.py.
+speed_mps: 0.80          # a copy of drivetrain.service_speed. Set CART_YAML=.../params/cart.yaml and the robot's own is read
+slot_minutes: 15         # finest time slot, per weekday group (the poster's bins)
+k: 5                     # poster's k: how many trips it takes to trust an average by half
+half_life_days: 28       # an observation counts half after four weeks, so old semesters fade
+obs_cap_s: 120           # one trip can never teach more than this many extra seconds on one stretch
+switch_s: 10             # poster's tau: predicted saving needed before changing route
+uturn_s: 10              # time to turn round on the walk
+backtrack_s: 120         # poster's penalty: the extra saving asked for a SECOND turn back on one trip
+max_switches: 3          # history-driven route changes per trip; a stall may still go round
+max_wait_s: 60           # a block longer than this is treated as closed. Shorter gives up on short stops, longer wastes time
+near_min: 20             # how far from a class start still counts as class change. The learner finds the peak's own
+phase_minutes: 5         #   shape inside that, in steps of five minutes
+class_change_before_min: 15   # only the hand-written rule in experiments/ uses these two. PNW classes end 15 minutes
+class_change_after_min: 0     #   before the next ones start
+closed_minutes: 20       # a walk the cart found blocked stays closed this long
