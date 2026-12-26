@@ -20,6 +20,7 @@ class Settings:
     max_switches: int
     max_wait_s: float
     closed_minutes: float
+    timezone: str = "America/Chicago"
     use_history: bool = True
     groups: dict = field(default_factory=dict)      # name -> weekdays that behave alike (0 = Monday)
 

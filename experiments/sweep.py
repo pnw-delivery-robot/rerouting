@@ -45,6 +45,7 @@ def one(job):
 
 
 def main():
+    print(f"SIMULATION ONLY. Map {Campus(GRAPH).version}, cart speed {robot.service_speed()} m/s")
     jobs = [(v, k, robot.service_speed()) for v in SPEEDS for k in range(12)]
     with ProcessPoolExecutor() as ex:
         runs = list(ex.map(one, jobs))
@@ -57,7 +58,8 @@ def main():
         row["waited_min"], row["share_waiting"] = round(st.mean(x["waited_min"] for x in r), 1), round(st.mean(x["share_waiting"] for x in r), 2)
         table.append(row)
         print(row)
-    (ROOT / "results/sweep.json").write_text(json.dumps(table, indent=1))
+    (ROOT / "runs").mkdir(exist_ok=True)
+    (ROOT / "runs/sweep.json").write_text(json.dumps(table, indent=1))
 
 
 if __name__ == "__main__":

@@ -120,14 +120,14 @@ class World:
             if turned:
                 back = along * actual + waited + along * plain + 10
                 if learn:
-                    learn(link, day, m0 + t / 60, plain + waited, seen)
+                    learn(link, day, m0 + t / 60, plain + waited, waited, seen)
                 t += back
                 driven += [link, c.twin[link]]
                 changes += 1
                 first = True
                 continue
             if learn:
-                learn(link, day, m0 + t / 60, actual + waited, seen)
+                learn(link, day, m0 + t / 60, actual + waited, waited, seen)
             t += actual + waited
             driven.append(link)
             node = c.end(link)

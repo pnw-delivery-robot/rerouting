@@ -14,9 +14,12 @@ Not here: a controller. Something else has to follow the Route Server's path (do
 import argparse
 import json
 import math
+import sqlite3
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from action_msgs.msg import GoalStatus
 from nav2_msgs.action import ComputeAndTrackRoute
@@ -42,6 +45,9 @@ class ReroutingNode(Node):
     STALE_S = 1.0                                           # a position or a picture older than this is not used
     STILL_M = 0.5                                           # moved less than this in STILL_S: standing still
     STILL_S = 5.0
+    DOOR_M = 3.0                                            # the server's radius_to_achieve_node: still at the start
+    QUIET_S = 10.0                                          # real seconds without a word from the server during a trip
+    UNEXPLAINED_S = 60.0                                    # a longer stop that nothing explains teaches nothing
     OFF_M = 8.0                                             # further than this from its walk: something is wrong
 
     def __init__(self, graph, server_graph, settings, db=":memory:", now=None, steer=True, speedup=1.0):
@@ -50,9 +56,9 @@ class ReroutingNode(Node):
         self.pieces = self.c.write_for_route_server(server_graph)
         self.link_of = {p: i for i, ps in self.pieces.items() for p in ps}
         self.log = TripLog(db)
-        self.h = self.log.rebuild(History(settings), self.c)
-        self.r = Router(self.c, self.h, settings)
         self.now = now or self._wall_now
+        self.h = self.log.rebuild(History(settings), self.c, self.now()[0])
+        self.r = Router(self.c, self.h, settings)
         self.tf = Buffer()
         self.tfl = TransformListener(self.tf, self)
         self.track = ActionClient(self, ComputeAndTrackRoute, "/compute_and_track_route")
@@ -60,6 +66,7 @@ class ReroutingNode(Node):
         self.reroute = self.create_client(Trigger, "/route_server/ReroutingService/reroute")
         self.create_subscription(String, "/perception/path_ahead", self.on_ahead, 5)
         self.ahead, self.link, self.trip, self.done, self.events = {}, None, 0, None, []
+        self.heard = 0.0                                    # when the server last spoke, in real seconds
         self.turning_back, self.steer, self.ahead_at, self.speedup = False, steer, -1e9, speedup
         self.status = self.create_publisher(String, "/rerouting/status", 10)
         self.create_subscription(String, "/rerouting/go", self.on_go, 5)
@@ -84,7 +91,7 @@ class ReroutingNode(Node):
 
     def _wall_now(self):
         """(whole days since a Monday, minute of the day, seconds)"""
-        d = datetime.now()
+        d = datetime.now(ZoneInfo(self.s.timezone))
         return d.toordinal() - 1, d.hour * 60 + d.minute + d.second / 60, self.get_clock().now().nanoseconds / 1e9
 
     # --- a trip ------------------------------------------------------------------------------------------------
@@ -95,40 +102,44 @@ class ReroutingNode(Node):
         plan = self.r.start(start, goal, day, minute)
         if not self.steer:
             wish, plan = plan, self.c.route(start, goal, lambda i, _: self.r.plain(i))[0]
-            self.r.plan = plan
-            if wish != plan:
-                self.say(f"log only: would have taken {wish}")
+            self.r.plan = plan or []
+            if wish and wish != plan:
+                self._wish(start, plan, wish, day, minute)
         if not plan:
             self.done = "no way"
             self.say("CALL ATTENDANT: no way to the goal")
             return
         self.events.append(("plan", list(plan)))
+        self.heard = time.monotonic()
         self.push(plan, day, minute, clear=True).add_done_callback(lambda _, n=self.trip: self._send(n, start, goal))
 
     def _send(self, trip, start, goal):
         if trip != self.trip:
             return
         g = ComputeAndTrackRoute.Goal(start_id=start, goal_id=goal, use_start=False, use_poses=False)
-        self.track.send_goal_async(g, self.on_feedback).add_done_callback(lambda f: self._accepted(f, trip))
+        self.track.send_goal_async(g, lambda m: trip == self.trip and self.on_feedback(m)).add_done_callback(lambda f: self._accepted(f, trip))
 
     def _accepted(self, f, trip):
         if trip != self.trip:
             return
         if not f.result().accepted:
             self.done = "refused"
+            self.say("CALL ATTENDANT: the Route Server refused the trip. Does it know where the cart is?")
             return
         f.result().get_result_async().add_done_callback(lambda r: self._finished(r, trip))
 
     def _finished(self, f, trip):
         if trip != self.trip:                               # the answer to an older trip says nothing about this one
             return
-        self._close_stretch(True)
-        self.done = "arrived" if f.result().status == GoalStatus.STATUS_SUCCEEDED else "failed"
+        ok = f.result().status == GoalStatus.STATUS_SUCCEEDED
+        self._close_stretch(ok, cut_off=not ok)
+        self.done = "arrived" if ok else "failed"
+        self.say("arrived" if ok else "CALL ATTENDANT: the trip failed. Send it again")
 
     # --- costs to the server -------------------------------------------------------------------------------------
     def push(self, plan, day, minute, clear=False):
         """Extra seconds for every edge, split over its straight pieces. Leaving the chosen plan costs switch_s more,
-        so the server picks the plan the router chose (199 of 200 random cases), also when it reroutes by itself."""
+        so the server picks the plan the router chose, also when it reroutes by itself."""
         q = DynamicEdges.Request()
         nodes = {self.c.links[i][0] for i in plan}
         cost = self.r.cost(day, minute)
@@ -146,7 +157,7 @@ class ReroutingNode(Node):
             for k, p in enumerate(ps):
                 share = lens[k] / sum(lens) if sum(lens) else 1 / len(ps)
                 q.adjust_edges.append(EdgeCost(edgeid=p, cost=float(x * share + (leave if k == 0 else 0))))
-        shut = {i for i in self.pieces if (day, minute) < self.r.closed.get(self.c.walk[i], (0, 0))}
+        shut = {i for i in self.pieces if day * 1440 + minute < self.r.closed.get(self.c.walk[i], 0)}
         if self.turning_back and self.link is not None:
             shut.discard(self.c.twin[self.link])            # the way back out has to stay open
         q.closed_edges = [p for i in shut for p in self.pieces[i]]     # the server and the router share one list
@@ -162,7 +173,7 @@ class ReroutingNode(Node):
 
     # --- while driving --------------------------------------------------------------------------------------------
     def on_feedback(self, msg):
-        fb = msg.feedback
+        fb, self.heard = msg.feedback, time.monotonic()
         link = self.link_of.get(fb.current_edge_id)
         if link is None or link == self.link:
             return
@@ -186,11 +197,11 @@ class ReroutingNode(Node):
                 self.left_early = plan[0] != link           # only the first metres of this walk get driven
                 self._change_route(plan, "faster way")
             else:
-                self.say(f"log only: would have changed to {plan}")
+                self._wish(self.c.links[link][0], expected or [], plan, day, minute)
                 self.r.plan = expected or plan
 
     def _follow_server(self, fb, link):
-        """Near the edge of a time slot the server can prefer a way a few seconds cheaper than ours (1 route in 200, 9 s).
+        """Near the edge of a time slot the server can prefer a way a few seconds cheaper than ours.
         What it drives is what counts, so take its route over."""
         its = []
         for e in fb.route.edges:
@@ -201,20 +212,43 @@ class ReroutingNode(Node):
             self.r.plan = self.r.plan[:self.r.plan.index(link)] + its[its.index(link):]
             self.events.append(("took the server's route", list(self.r.plan)))
 
+    def _wish(self, at, plan, wish, day, minute):
+        a, b = (sum(map(self.c.metres, p)) for p in (plan, wish))
+        cost = self.r.cost(day, minute)
+        saves = self.c.cost_of(plan, cost) - self.c.cost_of(wish, cost)
+        self.say(f"log only: would have gone another way, {b:.0f} m instead of {a:.0f} m, to save about {saves:.0f} s")
+        self._write(self.log.wish, trip=self.trip, day=day, minute=minute, metres_now=a, metres_wished=b, saves_s=saves,
+                    x_y="{:.0f} {:.0f}".format(*self.c.nodes[at]))
+
+    def _write(self, what, **row):
+        try:
+            what(**row)
+        except sqlite3.Error as e:                          # a lost row is better than a lost cart
+            self.say(f"could not write the trip log: {e}")
+
     def _seen(self, link):
         a = self.ahead
         if not a.get("people") or self.now()[2] - self.ahead_at > 3:     # old news is no news
             return {}
-        x = extra_seconds(a["people"], a.get("metres_seen", 8), a.get("free_width_m", 2), self.c.metres(link), self.r.speed)
+        x = extra_seconds(a["people"], a["metres_seen"], a["free_width_m"], self.c.metres(link), self.r.speed)
         return {link: x} if x > 3 else {}
 
     def on_ahead(self, msg):
-        self.ahead, self.ahead_at = _json(msg.data), self.now()[2]
+        m = _json(msg.data)
+        good = {k: float(m.get(k, d)) for k, d in (("people", 0), ("metres_seen", 8), ("free_width_m", 2))
+                if isinstance(m.get(k, d), (int, float)) and 0 <= m.get(k, d) < 1000}
+        if len(good) < 3 or not isinstance(m.get("stall_cause", ""), (str, type(None))) or not m:
+            self.say("ignored a message on /perception/path_ahead that I could not read")
+            return
+        self.ahead, self.ahead_at = dict(good, stall_cause=m.get("stall_cause")), self.now()[2]
 
     def every_second(self):
         if self.trip and not self.done and not self.adjust.service_is_ready():
             self.done = "server gone"
             self.say("CALL ATTENDANT: the Route Server is gone, stop the cart")
+        if self.trip and not self.done and self.heard and time.monotonic() - self.heard > self.QUIET_S:
+            self.done = "server quiet"
+            self.say("CALL ATTENDANT: the Route Server says nothing any more. Stop the cart and send the trip again")
         if self.link is None or self.done:
             return
         day, minute, t = self.now()
@@ -244,7 +278,7 @@ class ReroutingNode(Node):
         if math.dist((x0, y0), (x, y)) >= self.STILL_M:
             self.stopped, self.said = 0.0, None             # moving again: the next stop starts from zero, and is said
             return
-        if self.first and math.dist(self.c.links[self.link][3][0], (x, y)) < 1:
+        if self.first and math.dist(self.c.links[self.link][3][0], (x, y)) < self.DOOR_M:
             self.t_in = t                                   # still loading at the door: not a delay on this walk
             return
         more = t - t0 if self.stopped == 0 and self.t_at < t0 else t - self.t_at
@@ -296,30 +330,35 @@ class ReroutingNode(Node):
             along += n
         return best, out
 
-    def _close_stretch(self, complete):
+    def _close_stretch(self, complete, cut_off=False):
         if self.link is None:
             return
-        _, _, t = self.now()
+        day_now, _, t = self.now()
         plain, actual = self.r.plain(self.link), t - self.t_in
         complete = complete and not self.turning_back and not self.left_early
-        teaches = self.cause not in NOT_CROWDS and not self.left_early     # a walk left at once says nothing
+        teaches = self.cause not in NOT_CROWDS and not self.left_early and not cut_off   # a walk left at once says nothing
+        if self.waited > self.UNEXPLAINED_S and self.ahead_at < 0:      # nobody tells us why it stood still: it may have
+            teaches, self.cause = False, "unexplained stop"             # been an e-stop, or driven by hand
         walk = self.c.walk[self.link]
         pts = self.c.links[self.link][3]
         (x1, y1), (x2, y2) = self.c.ends(walk)
-        self.log.add(trip=self.trip, map=self.c.version, link=self.link, x1=x1, y1=y1, x2=x2, y2=y2,
-                     metres=self.c.metres(self.link), day=self.day_in, minute=self.min_in,
+        self._write(self.log.add, trip=self.trip, map=self.c.version, link=self.link, x1=x1, y1=y1, x2=x2, y2=y2,
+                     metres=self.c.metres(self.link), service_mps=self.s.speed_mps, day=self.day_in, minute=self.min_in,
                      weekday=self.day_in % 7, predicted_s=plain + self.r.extra(self.link, self.day_in, self.min_in),
                      actual_s=actual if complete else plain + self.waited, stopped_s=self.waited,
                      turned_deg=round(max(0, math.degrees(self.turned) - _bends(pts))), people=self.people,
                      cause=self.cause, complete=complete, teaches=teaches)
         if teaches:
-            before = self.h.speed
-            if complete:
+            before, odd = self.h.speed, self.h.odd
+            if complete and not self.waited and not self.people:
                 self.h.drove(self.c.metres(self.link), actual)
             self.h.learn(walk, self.day_in, self.min_in, actual - self.r.plain(self.link) if complete else self.waited)
-            if abs(self.h.speed / before - 1) > 0.05:
-                self.say(f"the cart really drives {self.h.speed:.2f} m/s, not {before:.2f}: using that. "
-                         "If it stays, correct service_speed in params/cart.yaml")
+            if abs(self.h.speed / before - 1) > 0.05:       # what it learned so far was judged at the wrong pace
+                self.say(f"the cart really drives {self.h.speed:.2f} m/s, not {before:.2f}: using that from now on")
+                self.h = self.r.h = self.log.rebuild(History(self.s), self.c, day_now)
+            if self.h.odd and not odd:
+                self.say(f"the log says {self.h.odd:.2f} m/s and the robot says {self.s.speed_mps:.2f}. Please check: was "
+                         "most of it driven in crowds, or is service_speed wrong?")
         self.link = None
 
 

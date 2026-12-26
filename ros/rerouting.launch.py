@@ -34,7 +34,7 @@ def start(context):
              parameters=[str(params)]),
         Node(package="nav2_lifecycle_manager", executable="lifecycle_manager", name="lifecycle_manager_route",
              output="screen", parameters=[{"autostart": True, "node_names": ["route_server"]}]),
-        ExecuteProcess(cmd=node, output="screen"),
+        ExecuteProcess(cmd=node, output="screen", respawn=True, respawn_delay=2.0),
     ]
 
 

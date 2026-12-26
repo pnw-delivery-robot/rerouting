@@ -79,3 +79,16 @@ Lines 1 to 9, 11 and 12 to 15 stay, and line 10 for the freak delay. Added befor
 First dev run of round 4 at 0.55 m/s: 43 of 48. One number was then changed on dev cases, before `final`: the longest wait
 at a block, 60 to 120 s. At 0.55 m/s going round takes longer (164 s more on the main route), so leaving after 60 s gave up
 on stops that would have cleared. It costs 22 s on a truly blocked walk and gives back 0.9 s on every ordinary trip.
+
+Round 4 result (`results/round4/`): dev 44 of 48, `final` 40 of 44.
+
+## Round 5, 26 Dec 2026: two fresh reviewers, faults fixed, everything run again
+
+One ran the package from its docs alone, one attacked the code. The route choice, the averages and the numbers in
+`config/reroute.yaml` are unchanged. Changed: the pace is measured only on stretches without a stop or people in sight, and
+is not believed when it is far from the robot's number; old trips are judged at the speed the cart had then; midnight. In
+the experiments: this code no longer learns from crowds it only saw (the node never did); "trips that meet the crowd" uses
+the cart's real arrival times; intervals use the right factor for any number of seeds.
+
+The lines stay. `final` runs once more, on new seeds (10100 and up). Said openly: round 3's `final` result is why round 4
+went back to the poster's averages, so the *kind* of places and crowds in `final` is no longer unseen, only the draws are.

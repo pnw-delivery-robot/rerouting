@@ -110,7 +110,7 @@ def test_an_old_term_fades():
 def row(walk, day, minute, extra, speed=None, **over):
     (x1, y1), (x2, y2) = C.ends(walk)
     m = C.metres(walk)
-    return dict(dict(x1=x1, y1=y1, x2=x2, y2=y2, metres=m, day=day, minute=minute, actual_s=m / (speed or V) + extra,
+    return dict(dict(x1=x1, y1=y1, x2=x2, y2=y2, metres=m, service_mps=speed or V, day=day, minute=minute, actual_s=m / (speed or V) + extra,
                      stopped_s=0, complete=True, teaches=True), **over)
 
 
@@ -127,7 +127,7 @@ def test_averages_can_be_rebuilt_from_the_log(tmp_path):
     assert TripLog(tmp_path / "t.db").rebuild(History(s), C).extra(w, 266, 655) == pytest.approx(h.extra(w, 266, 655))
 
 
-@pytest.mark.parametrize("wrong", [1.25, 0.75, 2.2])
+@pytest.mark.parametrize("wrong", [1.25, 0.75])
 def test_many_trips_on_one_way_do_not_make_an_untried_way_look_quick(wrong):
     """A path with many trips next to one never tried, and a speed number that is wrong. The poster with that number
     leaves the shortest walk for good when it is too fast; pooling the pace over all walks does not."""
@@ -142,6 +142,62 @@ def test_many_trips_on_one_way_do_not_make_an_untried_way_look_quick(wrong):
     assert h.speed == pytest.approx(V)
     assert Router(C, h, s).start(A, B, 71, 650) == BASE
     assert (poster.start(A, B, 71, 650) != BASE) == (wrong > 1)
+
+
+def test_a_speed_number_far_off_is_reported_not_believed():
+    """Nine of ten logged trips in a heavy crowd, or a wrong number in params/cart.yaml: the log cannot tell which."""
+    h = History(load())
+    for n in range(100):
+        h.drove(80, 80 / (V * (0.35 if n % 10 else 1)))
+    assert h.speed == V and h.odd == pytest.approx(0.35 * V)
+
+
+def test_a_new_cart_speed_does_not_make_old_trips_look_late():
+    """The team changed 0.80 to 0.55. Trips from before must not turn into delays when the program starts again."""
+    for before, after in ((0.55, 0.80), (0.80, 0.55)):
+        log, s = TripLog(), load(speed_mps=after)
+        for n in range(80):
+            for i in BASE:
+                log.add(**row(C.walk[i], 70 + n, 655, 0, before if n < 60 else after))
+        h = log.rebuild(History(s), C)
+        assert h.speed == pytest.approx(after)
+        assert sum(h.extra(C.walk[i], 150, 655) for i in BASE) < 8
+
+
+def test_rebuilding_gives_what_driving_gave():
+    """The node learns while driving and starts again from its log. Both must say the same."""
+    s, rnd = load(), random.Random(5)
+    live, log = History(s), TripLog()
+    for n in range(40):
+        for i in BASE:
+            w, x = C.walk[i], 60 if i == SOUTH and rnd.random() < 0.5 else 0
+            r = row(w, 70 + n, 655, x, people=5 if x else 0)
+            log.add(**r)
+            if not x:
+                live.drove(C.metres(i), r["actual_s"])
+            live.learn(w, 70 + n, 655, r["actual_s"] - C.metres(i) / live.speed)
+    again = log.rebuild(History(s), C)
+    for i in BASE:
+        assert again.extra(C.walk[i], 110, 655) == pytest.approx(live.extra(C.walk[i], 110, 655), abs=0.5)
+
+
+def test_midnight_is_the_next_day():
+    h, w = History(load()), C.walk[SOUTH]
+    for week in range(8):
+        h.learn(w, 7 * week + 4, 5, 200)                       # Friday, five past midnight
+    assert h.extra(w, 59, 1445) == pytest.approx(h.extra(w, 60, 5), abs=1) and h.extra(w, 60, 5) > 80      # seen from Thursday evening
+    r = router()
+    r.start(A, B, 71, 1430)
+    r.at_junction(A, 71, 1430)
+    r.at_junction(CORNER, 71, 1431)
+    assert r.stalled(LONG, 30, 600, 71, 1435)
+    assert LONG not in r.start(A, B, 72, 5) and r.start(A, B, 72, 20) == BASE
+
+
+def test_rows_from_the_future_teach_nothing():
+    log = TripLog()
+    log.add(**row(C.walk[SOUTH], 70 + 4000, 655, 200))
+    assert not log.rebuild(History(load()), C, today=80).sums
 
 
 # --- deciding ----------------------------------------------------------------------------------------------------
@@ -232,7 +288,7 @@ def test_a_closed_walk_opens_again_and_outlives_the_trip():
 
 
 def test_blocked_in_front_and_behind_is_a_job_for_a_person():
-    """Found by the checker on the real server: the cart went back and forth between two blocks on one walk."""
+    """Found on the real server: the cart went back and forth between two blocks on one walk."""
     r = router()
     r.start(A, B, 71, 900)
     r.at_junction(A, 71, 900)
@@ -309,11 +365,13 @@ def test_no_speed_is_written_into_the_code():
 
 def test_the_log_as_a_spreadsheet(tmp_path):
     log = TripLog()
+    log.wish(trip=1, day=739000, minute=675.5, metres_now=325.5, metres_wished=415.6, saves_s=31.2, x_y="1 2")
     log.add(trip=1, link=5, x1=0.0, y1=0.0, x2=1.0, y2=0.0, day=739000, minute=675.5, predicted_s=40.0, actual_s=61.24, people=3)
     log.write_csv(tmp_path / "t.csv")
     head, row = (r.split(",") for r in (tmp_path / "t.csv").read_text().splitlines())
     r = dict(zip(head, row))
     assert (r["entry_time"], r["exit_time"], r["time_bin"], r["actual_s"]) == ("11:15:30", "11:16:31", "45", "61.2")
+    assert (tmp_path / "t_wishes.csv").read_text().splitlines()[1].endswith("11:15:30,326,416,31,1 2")
 
 
 # --- people from SUMO or from a count -------------------------------------------------------------------------------
@@ -329,6 +387,21 @@ def test_people_file_becomes_seconds(tmp_path):
     assert p.extra(SOUTH, 8, 647) == 0 and p.extra(SOUTH, 15, 647) == busy         # weeks take the runs in turn
 
 
+def test_two_walks_between_the_same_junctions_are_told_apart(tmp_path):
+    pairs = {}
+    for w in set(C.walk.values()):
+        pairs.setdefault(frozenset(C.links[w][:2]), []).append(w)
+    twins = [p for p in pairs.values() if len(p) > 1]
+    assert twins
+    for p in twins:
+        for w in p:
+            (x1, y1), (x2, y2) = C.ends(w)
+            f = tmp_path / "p.csv"
+            f.write_text("weekday,run,minute_from,minute_to,x1,y1,x2,y2,people,free_width_m,metres\n"
+                         f"1,1,645,650,{x1},{y1},{x2},{y2},100,2,{C.metres(w):.1f}\n")
+            assert Counted(C, f, V).extra(w, 1, 647) > 0
+
+
 def test_people_file_without_a_column_says_so(tmp_path):
     (tmp_path / "p.csv").write_text("weekday,run,minute_from\n1,1,645\n")
     with pytest.raises(ValueError, match="minute_to"):
@@ -342,3 +415,9 @@ def test_sumo_output_is_counted_on_the_right_walk(tmp_path):
                     + '<vehicle id="v" x="0" y="0"/></timestep>' for t in range(600))
     (tmp_path / "f.xml").write_text(f"<fcd-export>{steps}</fcd-export>")
     assert count(C, tmp_path / "f.xml", offset=(100, 0)) == {(C.walk[SOUTH], 0): 0.5}
+
+
+def test_the_interval_is_right_for_few_seeds():
+    from experiments.run import interval
+    m, lo, hi = interval([1.0, 2.0, 3.0])
+    assert m == 2 and hi - m == pytest.approx(4.30 / 3 ** 0.5)

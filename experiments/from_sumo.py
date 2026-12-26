@@ -1,7 +1,7 @@
 """SUMO's floating-car output -> the people file of sumo/README.md.
 
     sumo -c campus.sumocfg --fcd-output monday_1.fcd.xml
-    python -m experiments.from_sumo --graph data/pnw_hammond.geojson --weekday 0 --run 1 --begin 420 monday_1.fcd.xml >> people.csv
+    python -m experiments.from_sumo --weekday 0 --run 1 --begin 420 monday_1.fcd.xml >> people.csv
 
 --begin: the minute of the day at SUMO's time 0. The network's coordinates must be the campus map's metres; if netconvert
 moved them, pass its netOffset (first line of the .net.xml) as --offset x y.
@@ -13,6 +13,7 @@ import sys
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 
+from rerouting import robot
 from rerouting.campus import Campus
 from experiments.people import COLUMNS
 
@@ -53,7 +54,7 @@ def count(campus, fcd, minutes=5, offset=(0.0, 0.0)):
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("fcd")
-    a.add_argument("--graph", required=True)
+    a.add_argument("--graph", default=robot.graph())
     a.add_argument("--weekday", type=int, required=True, help="0 is Monday")
     a.add_argument("--run", type=int, required=True, help="1, 2, 3 ...: one per random seed")
     a.add_argument("--begin", type=float, required=True, help="minute of the day at SUMO's time 0")
@@ -64,11 +65,11 @@ def main():
     a = a.parse_args()
     campus, out = Campus(a.graph), csv.writer(sys.stdout)
     if a.header:
-        out.writerow(COLUMNS)
+        out.writerow([*COLUMNS, "metres"])
     for (w, s), n in sorted(count(campus, a.fcd, a.minutes, a.offset).items(), key=lambda x: (x[0][1], x[0][0])):
         (x1, y1), (x2, y2) = campus.ends(w)
         m = a.begin + s * a.minutes
-        out.writerow([a.weekday, a.run, m, m + a.minutes, x1, y1, x2, y2, round(n, 2), a.width])
+        out.writerow([a.weekday, a.run, m, m + a.minutes, x1, y1, x2, y2, round(n, 2), a.width, round(campus.metres(w), 1)])
 
 
 if __name__ == "__main__":

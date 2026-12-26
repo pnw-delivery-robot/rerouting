@@ -1,5 +1,6 @@
-# Every number the rerouting uses, except the cart's speed: that is drivetrain.service_speed in the robot repo's
-# params/cart.yaml, read when the program starts.
+# The numbers of the algorithm. The cart's speed is not here: it is drivetrain.service_speed in the robot repo's
+# params/cart.yaml, read when the program starts. How people slow the cart: rerouting/crowd.py.
+timezone: America/Chicago    # the campus clock, whatever the cart's computer is set to
 slot_minutes: 15         # the poster's time slots. PNW's classes end at :45 or :15 and start 15 minutes later, so a
                          #   class change fills exactly one slot
 groups: {class days: [0, 1, 2, 3], Friday: [4], weekend: [5, 6]}     # days that behave alike share their averages

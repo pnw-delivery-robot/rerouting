@@ -14,7 +14,7 @@ class Router:
     def __init__(self, campus, history, settings):
         self.c, self.h, self.s = campus, history, settings
         self.plan, self.goal, self.seen, self.switches, self.driven, self.backs = [], None, {}, 0, set(), 0
-        self.closed = {}                                    # walk -> (day, minute) it opens again; outlives a trip
+        self.closed = {}                                    # walk -> the minute it opens again; outlives a trip
         self.stuck = False                                  # after stalled(): there is no way round, a person is needed
 
     @property
@@ -34,8 +34,7 @@ class Router:
 
     def cost(self, day, minute):
         def f(link, wait):
-            until = self.closed.get(self.c.walk[link])
-            if until and (day, minute) < until:
+            if day * 1440 + minute < self.closed.get(self.c.walk[link], 0):
                 return None
             x = self.extra(link, day, minute + wait / 60)
             return self.plain(link) + x
@@ -74,7 +73,7 @@ class Router:
         """Wait about as long as going round would cost, at most max_wait_s, then go round. Nobody knows how long a
         stall lasts; waiting as long as the other choice costs is the standard answer to that (the ski-rental rule)."""
         walk, self.stuck = self.c.walk[link], True
-        if (day, minute) < self.closed.get(walk, (0, 0)):
+        if day * 1440 + minute < self.closed.get(walk, 0):
             return None                                     # already turned back here once: a person's job now
         rest = self.plan[1:]
         back = metres_in / self.speed + self.s.uturn_s
@@ -87,6 +86,6 @@ class Router:
         self.stuck = False
         if waited_s < min(back + t - ahead, self.s.max_wait_s):
             return None
-        self.closed[walk] = (day, minute + self.s.closed_minutes)
+        self.closed[walk] = day * 1440 + minute + self.s.closed_minutes
         self.plan, self.driven = way, {walk}                # going back was forced, so earlier walks are open again
         return way

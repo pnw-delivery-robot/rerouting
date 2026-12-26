@@ -1,4 +1,4 @@
-"""Checks against the REAL nav2_route server (no cart).   python ros/check_server.py  -> results/server_checks.json"""
+"""Checks against the REAL nav2_route server (no cart).   python ros/check_server.py  -> runs/server_checks.json"""
 import json
 import math
 import os
@@ -211,5 +211,6 @@ if __name__ == "__main__":
     for c, p in ps.items():
         lines = [x for x in p.communicate(timeout=300)[0].splitlines() if x.startswith("RESULT ")]
         out[c] = json.loads(lines[0][7:]) if lines else "did not run"
-    (ROOT / "results/server_checks.json").write_text(json.dumps(out, indent=1))
+    (ROOT / "runs").mkdir(exist_ok=True)
+    (ROOT / "runs/server_checks.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))

@@ -13,6 +13,7 @@ One CSV file, one row per walk and time slot:
 | `x1`, `y1`, `x2`, `y2` | the two ends of the walk, in the campus map's metres | |
 | `people` | the average number on the walk during the slot, both directions | `6.5` |
 | `free_width_m` | how much of the walk's width people can use | `2.0` |
+| `metres` | optional: the walk's length. Five pairs of junctions are joined by two walks; this tells them apart | `84.0` |
 
 Lines that start with `#` are skipped. Walks and slots that are not in the file count as empty. Walks are named by their
 two ends, never by id: ids change every time the map is corrected.
@@ -21,7 +22,7 @@ two ends, never by id: ids change every time the map is corrected.
 
 ```
 sumo -c campus.sumocfg --fcd-output monday_1.fcd.xml
-python -m experiments.from_sumo --graph data/pnw_hammond.geojson --weekday 0 --run 1 --begin 420 --header monday_1.fcd.xml > people.csv
+python -m experiments.from_sumo --weekday 0 --run 1 --begin 420 --header monday_1.fcd.xml > people.csv
 ```
 
 **Then see whether rerouting would help on those crowds:** `python -m experiments.run people --file people.csv`.

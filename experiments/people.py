@@ -19,14 +19,15 @@ class Counted:
             if missing:
                 raise ValueError(f"{path}, data row {n}: no {', '.join(missing)}")
             at = tuple(float(r[k]) for k in ("x1", "y1", "x2", "y2"))
-            if at not in found:
-                found[at] = campus.walk_at(at[:2], at[2:])
+            m = float(r["metres"]) if r.get("metres") else None
+            if (at, m) not in found:
+                found[at, m] = campus.walk_at(at[:2], at[2:], m)
             day, run = int(r["weekday"]), int(r["run"])
             self.runs[day].add(run)
-            if found[at] is None:                             # a walk outside this trip's part of the map
+            if found[at, m] is None:                             # a walk outside this trip's part of the map
                 self.unmatched += 1
                 continue
-            self.rows[day, run, found[at]].append(
+            self.rows[day, run, found[at, m]].append(
                 (float(r["minute_from"]), float(r["minute_to"]), float(r["people"]), float(r["free_width_m"])))
         self.runs = {d: sorted(x) for d, x in self.runs.items()}
         if not self.rows:
