@@ -43,3 +43,15 @@ The algorithm and every number in `config/reroute.yaml` that it uses are **uncha
 
 **The lines stay the same.** Real class changes are fewer than the made-up ones (7 a day, none on Friday), so we expect a
 smaller saving per trip than in round 1.
+
+## Round 3, 26 Dec 2026: why the gain vanished, and one fix
+
+Round 2 (`results/round2/`): 11 of 43 lines failed. On SULB to Calumet Hall the learner saved nothing. The cause: it kept
+one average for all class changes, and at PNW 11:00 moves fifteen times as many classes as 08:00. It predicted 86 s for
+every change, where the pretend crowd cost 17 to 233 s and the way round costs 113 s, so it never left the main walk.
+
+Two changes, chosen on dev cases only: the learner now also learns how big each class change is (`History.size`), and one
+trip may teach up to 240 s instead of 120. The lines stay. One case is added, written before running it:
+
+15. Crowd sizes that have nothing to do with the class counts: saves time and beats "live only", 95 % interval above zero.
+    (The learner is never told the class counts, but the pretend crowd follows them, so this checks that it does not matter.)

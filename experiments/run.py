@@ -155,6 +155,7 @@ def scenarios(which, people=None):
         # added after the judges: the crowd's timing no longer matches anything the code assumes
         "crowd starts late": dict(base, crowd=south, slow_to=0.4, pulse=(-10, 5)),
         "crowd after class starts": dict(base, crowd=south, slow_to=0.4, pulse=(0, 15)),
+        "crowd sizes of their own": dict(base, crowd=south, slow_to=0.4, own_sizes=True),     # added in round 3
         "crowd on the way round too": dict(base, crowd="both", slow_to=0.4),
         "crowd disappears": dict(base, crowd=south, slow_to=0.4, score=100, stops=True),
         "two trips a week": dict(base, crowd=south, slow_to=0.4, history=30, score=30, per_day=0.4),
@@ -202,7 +203,8 @@ def one(job):
             return None
     people = Counted(c, sc["people"]) if sc.get("people") else None
     kw = dict(crowd=crowd, slow_to=sc["slow_to"], events=sc.get("events", 0.05), blocks=blocks,
-              pulse=sc.get("pulse", (-15, 0)), people=people)
+              pulse=sc.get("pulse", (-15, 0)), people=people,
+              own_sizes=sc.get("own_sizes", False))
     w = World(c, a, b, f"{which}/{seed}", bell=OTHER if sc.get("new_term") else PNW, **kw)
     rate = sc.get("per_day", 5)
     past = w.trips(0, sc["history"], rate)
@@ -279,7 +281,8 @@ def judge(name, runs, who="ours"):
     out = []
     if limit is not None:
         out.append((f"loses at most {limit} s a trip", m >= -limit, say))
-    if name.startswith("heavy") or name in ("1500 trips", "no timetable", "crowd starts late", "crowd after class starts"):
+    if name.startswith("heavy") or name in ("1500 trips", "no timetable", "crowd starts late", "crowd after class starts",
+                                             "crowd sizes of their own"):
         out.append(("saves time", lo > 0, say))
         out.append(("history beats live-only", vlo > 0, f"{v:+.1f} s a trip against live-only ({vlo:+.1f} to {vhi:+.1f})"))
     if name == "blocked path":

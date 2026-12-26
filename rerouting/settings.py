@@ -12,7 +12,7 @@ class Settings:
     slot_minutes: int = 15
     k: float = 5
     half_life_days: float = 28
-    obs_cap_s: float = 120
+    obs_cap_s: float = 240
     switch_s: float = 10
     uturn_s: float = 10
     backtrack_s: float = 120
@@ -34,6 +34,14 @@ class Settings:
         """The hand-written rule's window. The learner does not use it."""
         return any(s - self.class_change_before_min <= minute < s + self.class_change_after_min
                    for s in self.starts.get(self.group_of[weekday], ()))
+
+    @property
+    def phases(self):
+        n = int(-(-self.near_min // self.phase_minutes))
+        return range(-n, n)
+
+    def class_start(self, weekday: int, minute: float):
+        return min(self.starts[self.group_of[weekday]], key=lambda s: abs(minute - s))
 
     def phase(self, weekday: int, minute: float):
         """Which five minutes before or after the nearest class start, or None when it is more than 20 minutes away."""

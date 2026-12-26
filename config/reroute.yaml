@@ -3,7 +3,7 @@ speed_mps: 0.80          # a copy of drivetrain.service_speed. Set CART_YAML=...
 slot_minutes: 15         # finest time slot, per weekday group (the poster's bins)
 k: 5                     # poster's k: how many trips it takes to trust an average by half
 half_life_days: 28       # an observation counts half after four weeks, so old semesters fade
-obs_cap_s: 120           # one trip can never teach more than this many extra seconds on one stretch
+obs_cap_s: 240           # one trip can never teach more than this many extra seconds on one stretch (120 hid real crowds: round 3)
 switch_s: 10             # poster's tau: predicted saving needed before changing route
 uturn_s: 10              # time to turn round on the walk
 backtrack_s: 120         # poster's penalty: the extra saving asked for a SECOND turn back on one trip

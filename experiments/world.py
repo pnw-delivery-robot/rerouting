@@ -29,14 +29,16 @@ class Trip:
 
 class World:
     def __init__(self, campus, start, goal, seed, crowd=(), slow_to=1.0, bell=None, events=0.05, blocks=None,
-                 pulse=(-15, 0), stops_after=None, people=None):
+                 pulse=(-15, 0), stops_after=None, people=None, own_sizes=False):
         """crowd: walks that fill up at class change. slow_to: the cart's speed there, as a share of normal, at the
         busiest change. pulse: from when to when around a class start (PNW's classes end 15 minutes before the next
-        ones start). people: counts from a file (sumo/), used instead of all that."""
+        ones start). own_sizes: how big each class change is has nothing to do with the class counts. people: counts from a file (sumo/), used instead of all that."""
         self.c, self.start, self.goal, self.seed = campus, start, goal, seed
         self.crowd, self.slow_to, self.bell = set(crowd), slow_to, bell or PNW
         self.events, self.blocks, self.pulse, self.stops_after = events, blocks, pulse, stops_after
         self.people = people
+        r = random.Random(f"{seed}/sizes")
+        self.size = {k: r.uniform(0.1, 1.0) for k in SIZE} if own_sizes else SIZE
 
     def trips(self, first, count, per_day=5):
         """Five deliveries each weekday between 9:00 and 17:00."""
@@ -68,7 +70,7 @@ class World:
         for s in self.bell.get(GROUP.get(day % 7), ()):
             if s + self.pulse[0] <= minute < s + self.pulse[1]:
                 size = random.Random(f"{self.seed}/pulse/{day}/{s}").lognormvariate(-0.06, 0.35)
-                size *= SIZE.get((GROUP[day % 7], s), 0.7)
+                size *= self.size.get((GROUP[day % 7], s), 0.7)
                 return self.c.metres(link) / SPEED * (1 / self.slow_to - 1) * size
         return 0.0
 

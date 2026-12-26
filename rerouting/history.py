@@ -5,6 +5,8 @@ driven is judged at the cart's real speed, and no data means "no delay known".
 Three averages, each pulled toward the one before it with the poster's w = n / (n + k):
     with class start times:     this walk  ->  near a class start or not  ->  which five minutes around it
     without class start times:  this walk  ->  weekday group and 15-minute slot (needs far more trips)
+Then, near a class start, one more question: is THIS class change bigger or smaller than the others on this walk?
+11:00 at PNW moves fifteen times as many classes as 08:00, and one average for both is wrong for both.
 """
 import csv
 import sqlite3
@@ -17,6 +19,7 @@ class History:
         self.s = settings
         # key -> [weight, weighted seconds, day of last update, worst single delay, its weight]
         self.sums = defaultdict(lambda: [0.0, 0.0, 0.0, 0.0, 0.0])
+        self._size = {}                                     # answers of size(), until the walk teaches something new
 
     def _keys(self, walk, weekday, minute):
         s, g = self.s, self.s.group_of[weekday]
@@ -26,12 +29,15 @@ class History:
             yield walk, phase is not None
             if phase is not None:
                 yield walk, "phase", phase
+                yield walk, "change", s.class_start(weekday, minute), phase
         else:
             yield walk, g, int(minute // s.slot_minutes)
 
     def learn(self, walk, day, minute, extra_s, weight=1.0):
         """day: whole days since any fixed Monday."""
         extra_s = min(max(extra_s, 0.0), self.s.obs_cap_s)
+        for old in [k for k in self._size if k[0] == walk]:
+            del self._size[old]
         for key in self._keys(walk, day % 7, minute):
             a = self.sums[key]
             fade = 0.5 ** ((day - a[2]) / self.s.half_life_days)
@@ -43,6 +49,10 @@ class History:
             return 0.0
         est = 0.0
         for key in self._keys(walk, day % 7, minute % 1440):
+            if key == walk:
+                pass
+            elif key[1] == "change":
+                return est * self.size(walk, key[2], day)
             a = self.sums.get(key)
             if a:
                 fade = 0.5 ** ((day - a[2]) / self.s.half_life_days)
@@ -50,6 +60,25 @@ class History:
                 est = (total + self.s.k * est) / (n + self.s.k)                  # a delay has to happen twice
             # no data at this level: keep the level above
         return est
+
+    def size(self, walk, change, day):
+        """How big this class change is on this walk: seconds lost at it, over what the average change would have cost at
+        the same minutes. 1 = like the others. Pulled toward 1 by k ordinary trips."""
+        key = walk, change, day
+        if key not in self._size:
+            seen = usual = 0.0
+            whole, near = self.sums.get((walk, True)), 0.0
+            if whole and whole[0]:
+                near = whole[1] / whole[0]
+            for p in self.s.phases:
+                here, all_ = self.sums.get((walk, "change", change, p)), self.sums.get((walk, "phase", p))
+                if here and all_[0]:
+                    fade = 0.5 ** ((day - here[2]) / self.s.half_life_days)
+                    seen += here[1] * fade
+                    usual += here[0] * fade * all_[1] / all_[0]
+            pull = self.s.k * near
+            self._size[key] = (seen + pull) / (usual + pull) if usual + pull > 0 else 1.0
+        return self._size[key]
 
 
 class TripLog:
