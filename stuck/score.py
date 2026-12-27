@@ -53,8 +53,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("which")
     ap.add_argument("--kinds", action="store_true")
+    ap.add_argument("--each", type=int, help="only the first N draws of each kind, to compare with a model that was asked only those")
     a = ap.parse_args()
-    cs = cases(a.which)
+    cs = cases(a.which, a.each)
     who = sorted(p.stem[len(a.which) + 1:] for p in OUT.glob(f"{a.which}_*.jsonl"))
     v = {w: verdicts(cs, load(a.which, w)) for w in who}
     print(f"SIMULATION ONLY. {a.which}: right, dangerous, needless calls, wasted or slow, 'go round' missed when right, seconds lost, right by day/night")

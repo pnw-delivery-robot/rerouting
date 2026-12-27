@@ -7,6 +7,7 @@ expected loss, where a dangerous pick costs 600 s."""
 import argparse
 import json
 import os
+import random
 
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 
@@ -21,8 +22,10 @@ from stuck.score import OUT, load
 WORDS = ("person", "dog", "bicycle", "truck", "car", "bench", "chair", "backpack", "umbrella")
 
 
-def numbers(s, sees=None):
-    v = [s.stopped_s, s.ahead_m, s.moving, s.wide_m, max(s.gap_left_m, s.gap_right_m), min(s.gap_left_m, s.gap_right_m), s.other_way_s or -1,
+def numbers(c, sees=None):
+    """The width is blurred by up to 40 %: several kinds are drawn with one fixed width, which would give the kind away."""
+    s, wide = c.state, c.state.wide_m * random.Random(c.id + "/width").uniform(0.6, 1.4)
+    v = [s.stopped_s, s.ahead_m, s.moving, wide, max(s.gap_left_m, s.gap_right_m), min(s.gap_left_m, s.gap_right_m), s.other_way_s or -1,
          s.stop == "walking-in", s.stop == "too-close-to-turn", s.light == "day", s.minutes_to_class or -1, len(s.camera), *(s.camera.count(w) for w in WORDS)]
     return np.array(v + [sees == w for w in SEEN], float)
 
@@ -33,7 +36,7 @@ def loss(c, choice):
 
 
 def train(cs, sees):
-    x = np.array([numbers(c.state, sees.get(c.id)) for c in cs])
+    x = np.array([numbers(c, sees.get(c.id)) for c in cs])
     return {k: HistGradientBoostingRegressor(random_state=0, max_iter=200, min_samples_leaf=5).fit(x, [loss(c, k) for c in cs]) for k in CHOICES}
 
 
@@ -52,7 +55,7 @@ def main():
             said = {i: r["sees"] for i, r in load(which, a.eyes).items()} if eyes else {}
             with open(OUT / f"{which}_{name}.jsonl", "w") as f:
                 test = cases(which)
-                x = np.array([numbers(c.state, said.get(c.id)) for c in test])
+                x = np.array([numbers(c, said.get(c.id)) for c in test])
                 cost = {k: m[k].predict(x) for k in CHOICES}
                 for n, c in enumerate(test):
                     pick = min(allowed(c.state), key=lambda k: cost[k][n])

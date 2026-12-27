@@ -57,6 +57,7 @@ Dec 2026; if you see 0.8, the robot's `params/cart.yaml` has not been changed ye
 | [What changed from the poster](docs/for-review.md) | Andre and Dr. Yang: every change, the reason, and the open choices |
 | [Results](docs/results.md) | what was tested, what passed, what failed |
 | [On the robot](docs/on-the-robot.md) | whoever starts it: ROS 2, topics, the log, how to go from logging to steering |
+| [When the cart is stuck](docs/stuck-cart.md) | whoever wants an AI on the cart: a small model was tested on that decision, and did not earn it |
 | [People on the walks](sumo/README.md) | whoever runs SUMO or counts people: the file we read |
 
 ## Plan (from the poster, v4)

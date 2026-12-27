@@ -1,6 +1,6 @@
 # A stuck cart asks a small AI: pass lines, written before any model was run
 
-**Simulation only.** Written 27 Dec 2026, 06:05 UTC, after the pictures were made and before any model or rule was scored.
+**Simulation only.** Written 27 Dec 2026, 05:58 UTC, after the pictures were made and before any model or rule was scored.
 
 The question: when the cart stands still, does a small model on the Jetson pick better between **wait, go round, another way,
 call the person** than written rules do, and better than calling the person every time? "Back off" is not on the list: nothing
@@ -34,9 +34,17 @@ If no model passes 2, the rules stay and the AI is dropped for this job.
 - whether training on simulated situations (`practice`) helps on the known kinds, and whether it helps on the unseen kinds;
 - seconds lost. Read with care: calling is charged 30 s, a guess, and by that guess calling every time is the quickest of all.
 
-## Before the held-back sets: what was chosen on `known`, 27 Dec 2026, 08:15 UTC
+## Before the held-back sets: what was chosen on `known`, 27 Dec 2026, 07:16 UTC
 
 Four ways of asking were tried on `known` (`results/tries/`). What worked: **the model only says what it sees, and written rules
 decide** (`ask.look` + `rules.with_eyes`). Letting the model decide by itself (`ask.ask`) gave 44 % right picks on `known`; the same
 model as eyes for the rules gave 86 %. So the candidate is **Qwen3.5-2B as eyes, rules decide**. The others are run for comparison.
 The prompt, the rules and the doubt limit (0.35) are frozen with this commit. `unseen.py` has not been opened by the author.
+
+## Result, 27 Dec 2026: the candidate fails
+
+On `unseen` (128 cases): **14 dangerous picks** (line 1 fails), 54 % right against 48 % for the better rule script, +6 points, interval
+-20 to +33 over kinds (line 2 fails), 16 % needless calls (line 3 holds), about 2.4 GB (line 4 holds). So by the rule above the rules
+stay, and the model may only say what it sees. What was not done as planned: `again` was run on 3 draws a kind instead of 6 to save
+time, the comparison models on `unseen` on 4 draws a kind instead of 8. On `again` it had 0
+dangerous picks and 81 % right against 71 %, +10 points, interval -19 to +40. All tables: `docs/stuck-cart.md`.

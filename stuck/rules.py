@@ -56,5 +56,12 @@ def with_eyes(s, allowed, sees, chance=None):
     return "call"                                             # person_down, unclear, no answer
 
 
+def never_round(s, allowed):
+    """Added AFTER the held-back set was scored, by the checker: as good as the AI there, without AI. Needs fresh situations to count."""
+    if set(s.camera) & ALIVE:
+        return "wait" if s.moving and "wait" in allowed else "call"
+    return "other_way" if "other_way" in allowed else "call"
+
+
 def always_call(s, allowed):
     return "call"

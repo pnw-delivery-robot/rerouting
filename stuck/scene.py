@@ -92,10 +92,10 @@ class Scene:
         for i in self.lamps:
             i.hide_render = light == "day"
             i.rotation_euler = (ahead + Vector((0, 0, -0.09))).to_track_quat("-Z", "Y").to_euler()
-        from stuck import props as P
+        from stuck import props as P, props_unseen as U
         self._levels()
         for name, args, kw in props:
-            getattr(P, name)(self, *args, **kw)
+            getattr(P if hasattr(P, name) else U, name)(self, *args, **kw)
         for name, back in (("now", 0.0), ("before", BEFORE_M)):       # standing here, and a few seconds earlier
             self.cam.location = eye - ahead * back
             for i, side in zip(self.lamps, (-0.15, 0.15)):
