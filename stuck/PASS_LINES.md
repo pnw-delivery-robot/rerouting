@@ -33,3 +33,10 @@ If no model passes 2, the rules stay and the AI is dropped for this job.
 - how often "go round" was right and not picked: never going round looks safe and is useless;
 - whether training on simulated situations (`practice`) helps on the known kinds, and whether it helps on the unseen kinds;
 - seconds lost. Read with care: calling is charged 30 s, a guess, and by that guess calling every time is the quickest of all.
+
+## Before the held-back sets: what was chosen on `known`, 27 Dec 2026, 08:15 UTC
+
+Four ways of asking were tried on `known` (`results/tries/`). What worked: **the model only says what it sees, and written rules
+decide** (`ask.look` + `rules.with_eyes`). Letting the model decide by itself (`ask.ask`) gave 44 % right picks on `known`; the same
+model as eyes for the rules gave 86 %. So the candidate is **Qwen3.5-2B as eyes, rules decide**. The others are run for comparison.
+The prompt, the rules and the doubt limit (0.35) are frozen with this commit. `unseen.py` has not been opened by the author.

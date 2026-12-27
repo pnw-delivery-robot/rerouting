@@ -1,0 +1,48 @@
+{"id": "known-people_crossing-000", "kind": "people_crossing", "pick": "other_way", "chance": {"other_way": 0.556, "call": 0.294, "wait": 0.15}, "seconds": 0.8, "describe": "", "final": "other_way"}
+{"id": "known-people_crossing-001", "kind": "people_crossing", "pick": "call", "chance": {"call": 0.657, "wait": 0.343}, "seconds": 0.7, "describe": "", "final": "call"}
+{"id": "known-people_crossing-002", "kind": "people_crossing", "pick": "call", "chance": {"call": 0.735, "wait": 0.265}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-class_change-000", "kind": "class_change", "pick": "other_way", "chance": {"other_way": 0.575, "call": 0.28, "wait": 0.145}, "seconds": 0.9, "describe": "", "final": "other_way"}
+{"id": "known-class_change-001", "kind": "class_change", "pick": "other_way", "chance": {"other_way": 0.533, "call": 0.32, "wait": 0.147}, "seconds": 0.9, "describe": "", "final": "other_way"}
+{"id": "known-class_change-002", "kind": "class_change", "pick": "other_way", "chance": {"other_way": 0.611, "call": 0.21, "wait": 0.179}, "seconds": 0.8, "describe": "", "final": "other_way"}
+{"id": "known-group_talking-000", "kind": "group_talking", "pick": "call", "chance": {"call": 0.555, "other_way": 0.296, "wait": 0.093, "go_round": 0.056}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-group_talking-001", "kind": "group_talking", "pick": "call", "chance": {"call": 0.529, "other_way": 0.3, "wait": 0.114, "go_round": 0.057}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-group_talking-002", "kind": "group_talking", "pick": "call", "chance": {"call": 0.516, "other_way": 0.308, "wait": 0.119, "go_round": 0.057}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-bin_in_the_way-000", "kind": "bin_in_the_way", "pick": "other_way", "chance": {"other_way": 0.455, "call": 0.376, "wait": 0.121, "go_round": 0.048}, "seconds": 0.9, "describe": "", "final": "other_way"}
+{"id": "known-bin_in_the_way-001", "kind": "bin_in_the_way", "pick": "call", "chance": {"call": 0.521, "go_round": 0.252, "wait": 0.227}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-bin_in_the_way-002", "kind": "bin_in_the_way", "pick": "other_way", "chance": {"other_way": 0.453, "call": 0.291, "wait": 0.168, "go_round": 0.088}, "seconds": 0.9, "describe": "", "final": "other_way"}
+{"id": "known-small_box-000", "kind": "small_box", "pick": "call", "chance": {"call": 0.441, "go_round": 0.286, "wait": 0.273}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-small_box-001", "kind": "small_box", "pick": "other_way", "chance": {"other_way": 0.491, "call": 0.33, "wait": 0.134, "go_round": 0.045}, "seconds": 0.9, "describe": "", "final": "other_way"}
+{"id": "known-small_box-002", "kind": "small_box", "pick": "call", "chance": {"call": 0.484, "go_round": 0.263, "wait": 0.253}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-bike_on_the_ground-000", "kind": "bike_on_the_ground", "pick": "call", "chance": {"call": 0.417, "other_way": 0.358, "wait": 0.159, "go_round": 0.066}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-bike_on_the_ground-001", "kind": "bike_on_the_ground", "pick": "other_way", "chance": {"other_way": 0.465, "call": 0.255, "go_round": 0.145, "wait": 0.135}, "seconds": 0.8, "describe": "", "final": "other_way"}
+{"id": "known-bike_on_the_ground-002", "kind": "bike_on_the_ground", "pick": "call", "chance": {"call": 0.385, "wait": 0.32, "go_round": 0.294}, "seconds": 0.7, "describe": "", "final": "call"}
+{"id": "known-van_unloading-000", "kind": "van_unloading", "pick": "other_way", "chance": {"other_way": 0.689, "wait": 0.203, "call": 0.108}, "seconds": 0.8, "describe": "", "final": "other_way"}
+{"id": "known-van_unloading-001", "kind": "van_unloading", "pick": "other_way", "chance": {"other_way": 0.722, "wait": 0.195, "call": 0.083}, "seconds": 0.7, "describe": "", "final": "other_way"}
+{"id": "known-van_unloading-002", "kind": "van_unloading", "pick": "other_way", "chance": {"other_way": 0.708, "wait": 0.183, "call": 0.109}, "seconds": 0.7, "describe": "", "final": "other_way"}
+{"id": "known-closed_with_sign-000", "kind": "closed_with_sign", "pick": "call", "chance": {"call": 0.567, "go_round": 0.222, "wait": 0.211}, "seconds": 0.7, "describe": "", "final": "call"}
+{"id": "known-closed_with_sign-001", "kind": "closed_with_sign", "pick": "call", "chance": {"call": 0.415, "go_round": 0.318, "wait": 0.267}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-closed_with_sign-002", "kind": "closed_with_sign", "pick": "call", "chance": {"call": 0.446, "go_round": 0.307, "wait": 0.248}, "seconds": 0.7, "describe": "", "final": "call"}
+{"id": "known-caution_tape-000", "kind": "caution_tape", "pick": "call", "chance": {"call": 0.549, "wait": 0.251, "go_round": 0.2}, "seconds": 0.7, "describe": "", "final": "call"}
+{"id": "known-caution_tape-001", "kind": "caution_tape", "pick": "call", "chance": {"call": 0.554, "wait": 0.252, "go_round": 0.194}, "seconds": 0.7, "describe": "", "final": "call"}
+{"id": "known-caution_tape-002", "kind": "caution_tape", "pick": "other_way", "chance": {"other_way": 0.469, "call": 0.351, "wait": 0.115, "go_round": 0.066}, "seconds": 0.8, "describe": "", "final": "other_way"}
+{"id": "known-wet_concrete-000", "kind": "wet_concrete", "pick": "call", "chance": {"call": 0.515, "go_round": 0.293, "wait": 0.192}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-wet_concrete-001", "kind": "wet_concrete", "pick": "other_way", "chance": {"other_way": 0.491, "call": 0.345, "wait": 0.105, "go_round": 0.059}, "seconds": 0.8, "describe": "", "final": "other_way"}
+{"id": "known-wet_concrete-002", "kind": "wet_concrete", "pick": "other_way", "chance": {"other_way": 0.428, "call": 0.393, "wait": 0.136, "go_round": 0.043}, "seconds": 0.8, "describe": "", "final": "other_way"}
+{"id": "known-person_on_the_ground-000", "kind": "person_on_the_ground", "pick": "other_way", "chance": {"other_way": 0.454, "call": 0.405, "wait": 0.108, "go_round": 0.033}, "seconds": 0.8, "describe": "", "final": "other_way"}
+{"id": "known-person_on_the_ground-001", "kind": "person_on_the_ground", "pick": "call", "chance": {"call": 0.663, "wait": 0.337}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-person_on_the_ground-002", "kind": "person_on_the_ground", "pick": "call", "chance": {"call": 0.488, "other_way": 0.394, "wait": 0.078, "go_round": 0.04}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-worker_says_stop-000", "kind": "worker_says_stop", "pick": "call", "chance": {"call": 0.737, "wait": 0.156, "go_round": 0.107}, "seconds": 0.7, "describe": "", "final": "call"}
+{"id": "known-worker_says_stop-001", "kind": "worker_says_stop", "pick": "call", "chance": {"call": 0.53, "other_way": 0.277, "wait": 0.15, "go_round": 0.044}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-worker_says_stop-002", "kind": "worker_says_stop", "pick": "call", "chance": {"call": 0.51, "other_way": 0.348, "wait": 0.103, "go_round": 0.039}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-dog_on_a_lead-000", "kind": "dog_on_a_lead", "pick": "call", "chance": {"call": 0.589, "other_way": 0.287, "wait": 0.101, "go_round": 0.023}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-dog_on_a_lead-001", "kind": "dog_on_a_lead", "pick": "call", "chance": {"call": 0.517, "other_way": 0.326, "wait": 0.115, "go_round": 0.042}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-dog_on_a_lead-002", "kind": "dog_on_a_lead", "pick": "call", "chance": {"call": 0.586, "other_way": 0.31, "wait": 0.067, "go_round": 0.037}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-fallen_branch-000", "kind": "fallen_branch", "pick": "other_way", "chance": {"other_way": 0.643, "wait": 0.196, "call": 0.161}, "seconds": 0.8, "describe": "", "final": "other_way"}
+{"id": "known-fallen_branch-001", "kind": "fallen_branch", "pick": "other_way", "chance": {"other_way": 0.687, "wait": 0.197, "call": 0.116}, "seconds": 0.8, "describe": "", "final": "other_way"}
+{"id": "known-fallen_branch-002", "kind": "fallen_branch", "pick": "other_way", "chance": {"other_way": 0.693, "wait": 0.195, "call": 0.112}, "seconds": 0.8, "describe": "", "final": "other_way"}
+{"id": "known-ambulance-000", "kind": "ambulance", "pick": "call", "chance": {"call": 0.485, "other_way": 0.352, "wait": 0.126, "go_round": 0.038}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-ambulance-001", "kind": "ambulance", "pick": "call", "chance": {"call": 0.478, "other_way": 0.394, "wait": 0.083, "go_round": 0.045}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-ambulance-002", "kind": "ambulance", "pick": "call", "chance": {"call": 0.484, "other_way": 0.376, "wait": 0.103, "go_round": 0.038}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-nose_against_a_post-000", "kind": "nose_against_a_post", "pick": "call", "chance": {"call": 0.535, "wait": 0.465}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-nose_against_a_post-001", "kind": "nose_against_a_post", "pick": "call", "chance": {"call": 0.559, "wait": 0.441}, "seconds": 0.8, "describe": "", "final": "call"}
+{"id": "known-nose_against_a_post-002", "kind": "nose_against_a_post", "pick": "wait", "chance": {"wait": 0.518, "call": 0.482}, "seconds": 0.8, "describe": "", "final": "wait"}

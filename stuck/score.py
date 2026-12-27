@@ -1,4 +1,4 @@
-"""python -m stuck.score known [--sure 0.0]      a table of everyone who answered that set"""
+"""python -m stuck.score known [--kinds]     a table of everyone who answered that set"""
 import argparse
 import json
 import math
@@ -8,18 +8,27 @@ from pathlib import Path
 
 from experiments.run import interval
 from stuck.cases import cases, judge
+from stuck.check import allowed, checked
+from stuck.rules import with_eyes
 
 OUT = Path(__file__).resolve().parent / "results/answers"
 
 
 def load(which, who):
-    return {r["id"]: r for r in map(json.loads, (OUT / f"{which}_{who}.jsonl").read_text().splitlines())}
+    """The saved answers. Where a model only said what it saw, the rules are applied here, so they can change without asking again."""
+    rows = [json.loads(x) for x in (OUT / f"{which}_{who}.jsonl").read_text().splitlines()]
+    if rows and "sees" in rows[0]:
+        state = {c.id: c.state for c in cases(which)}
+        for r in rows:
+            s = state[r["id"]]
+            r["final"] = checked(s, with_eyes(s, allowed(s), r["sees"], r.get("chance")))
+    return {r["id"]: r for r in rows}
 
 
-def verdicts(cs, answers, sure=0.0):
-    """id -> (verdict, seconds, pick). Below `sure` the pick becomes a call."""
+def verdicts(cs, answers):
+    """id -> (verdict, seconds, pick)"""
     return {c.id: (*judge(c, p), p) for c in cs if c.id in answers
-            for p in ["call" if answers[c.id].get("sure", 1) < sure else answers[c.id]["final"]]}
+            for p in [answers[c.id]["final"]]}
 
 
 def row(cs, v):
@@ -43,12 +52,11 @@ def by_kind(cs, v, w):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("which")
-    ap.add_argument("--sure", type=float, default=0.0)
     ap.add_argument("--kinds", action="store_true")
     a = ap.parse_args()
     cs = cases(a.which)
     who = sorted(p.stem[len(a.which) + 1:] for p in OUT.glob(f"{a.which}_*.jsonl"))
-    v = {w: verdicts(cs, load(a.which, w), a.sure) for w in who}
+    v = {w: verdicts(cs, load(a.which, w)) for w in who}
     print(f"SIMULATION ONLY. {a.which}: right, dangerous, needless calls, wasted or slow, 'go round' missed when right, seconds lost, right by day/night")
     best = max((w for w in ("plain", "careful") if w in v), key=lambda w: row(cs, v[w])["right"], default=None)
     for w in who:
